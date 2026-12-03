@@ -13,7 +13,7 @@ import pytest
 from warehouse.astar import astar
 from warehouse.env import GridWorld
 from warehouse.maps import MAIN_MAPS, load
-from warehouse.vi import run_episode, value_iteration
+from warehouse.vi import best_action, run_episode, value_iteration
 
 CORRIDOR = GridWorld.from_string("S.G")
 S, M, G = (0, 0), (1, 0), (2, 0)
@@ -62,3 +62,57 @@ def test_policy_hanaas_zailshiina():
     # p=0.8 үед хананы дагуу коридорт ч зорилго руу чиглэсэн хэвээр байх ёстой
     r = value_iteration(load("m05_a"), p=0.8)
     assert r.policy[(0, 0)] in ("D", "R")
+
+
+def test_parametr_buruu_aldaa():
+    with pytest.raises(ValueError):
+        value_iteration(CORRIDOR, p=1.2)
+    with pytest.raises(ValueError):
+        value_iteration(CORRIDOR, p=0.8, gamma=0.0)
+
+
+def test_ekhlel_zorilgotoi_tentsuu():
+    # эхлэл = зорилго -> оролдлого 0 алхамтай амжилттай
+    env = GridWorld.from_string("SG")
+    env.start = env.goal
+    r = value_iteration(env, p=0.8)
+    ep = run_episode(env, r.policy, p=0.8, rng=random.Random(42))
+    assert ep["success"] and ep["steps"] == 0
+
+
+def test_discounted_return_corridor_p1():
+    # −1 + 0.95·50 = 46.5 (V(S)-тэй тэнцүү)
+    r = value_iteration(CORRIDOR, p=1.0)
+    ep = run_episode(CORRIDOR, r.policy, p=1.0, rng=random.Random(0))
+    assert ep["discounted_return"] == pytest.approx(46.5)
+
+
+def test_in_place_ijil_V_bogino_davtalt_tsoor():
+    # Гаусс–Зейдель: ижил V, харин цөөн давталт
+    env = load("m05_a")
+    sync = value_iteration(env, p=0.8)
+    gs = value_iteration(env, p=0.8, in_place=True)
+    for s in sync.V:
+        assert gs.V[s] == pytest.approx(sync.V[s], abs=1e-4)
+    assert gs.iterations < sync.iterations
+
+
+def test_prune_unreachable_policy_ijil():
+    # G-д хүрэх нүднүүд дээр policy өөрчлөгдөхгүй, давталт цөөн
+    env = load("m10_c")
+    full = value_iteration(env, p=0.8)
+    pruned = value_iteration(env, p=0.8, prune_unreachable=True)
+    for s in env.reachable_states():
+        if not env.is_terminal(s):
+            assert pruned.policy[s] == full.policy[s]
+    assert pruned.iterations < full.iterations
+
+
+def test_tie_break_D_ni_R_ees_urdaa_togtvortoi():
+    # (0,0)-оос D ба R тэнцүү (хоёул зорилгод ойр); D нь U,D,L,R дарааллаар урд
+    env = GridWorld.from_string("S.\n.G")
+    r = value_iteration(env, p=1.0)
+    assert r.policy[(0, 0)] == "D"
+    V = dict(r.V)
+    V[(1, 0)] += 1e-13
+    assert best_action(env, V, (0, 0), 1.0, 0.95) == "D"

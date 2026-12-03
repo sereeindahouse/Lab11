@@ -29,10 +29,12 @@ class SearchResult:
 
 
 def manhattan(a: State, b: State) -> int:
+    """Хоёр нүдний Манхэттэн зай (|x1−x2| + |y1−y2|)."""
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
 def _reconstruct(parent: dict[State, State | None], goal: State) -> list[State]:
+    """parent холбоосоор эхлэлээс goal хүртэлх замыг сэргээнэ."""
     path = [goal]
     while parent[path[-1]] is not None:
         path.append(parent[path[-1]])
@@ -50,6 +52,7 @@ def astar(env: GridWorld, start: State | None = None, goal: State | None = None,
     t0 = time.perf_counter()
     tie = itertools.count()                 # ижил f үед FIFO дарааллаар
     def key(g: int, s: State):
+        """Тавиурын түлхүүр (f, h, дараалал) буцаана."""
         h = heuristic(s, goal)
         return (g + h, h if tie_break == "h" else 0, next(tie))
 

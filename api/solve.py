@@ -17,6 +17,7 @@ from warehouse.web import BadRequest, parse_params, solve  # noqa: E402
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
+        """GET хүсэлтийн query-г шалгаж, JSON хариу бичнэ."""
         q = dict(parse_qsl(urlparse(self.path).query))
         try:
             body, status = solve(*parse_params(q)), 200

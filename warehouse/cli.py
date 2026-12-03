@@ -16,6 +16,7 @@ from .vi import run_episode, value_iteration
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Командын мөрийн аргументаар A* эсвэл VI ажиллуулж, үр дүнг хэвлэнэ."""
     # Windows консол (cp1252) кирилл үсэг хэвлэж чаддаггүй тул UTF-8 болгоно
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

@@ -34,9 +34,12 @@ the Streamlit demo need the additional packages in `requirements.txt`.
 | [warehouse/viz.py](../warehouse/viz.py) | Matplotlib drawings shared by the demo and experiment scripts. |
 | [app.py](../app.py) | Local Streamlit interface. |
 | [warehouse/generate.py](../warehouse/generate.py) | Parameterized map generators (shelf rows, serpentine, random); shared by `make_maps.py` and the demo. |
-| [warehouse/experiment.py](../warehouse/experiment.py) | Multi-episode evaluation and the p=1 VI-vs-A* check. |
+| [warehouse/experiment.py](../warehouse/experiment.py) | Multi-episode VI evaluation, the p=1 VI-vs-A* check, and the XIV comparison (VI vs A* replan vs A* blind, in-place, γ=0.99). |
+| [public/index.html](../public/index.html) | Browser interface with SVG drawings and episode playback. |
+| [api/solve.py](../api/solve.py) | HTTP handler for the browser interface. |
+| [warehouse/web.py](../warehouse/web.py) | Request validation, cached planning, and JSON response assembly. |
 | [scripts/](../scripts/) | Map generation and experiment exports. |
-| [tests/](../tests/) | Checks for the environment, search, VI, map generators, and episode evaluation. |
+| [tests/](../tests/) | Checks for the environment, search, VI, map generators, experiments, and web response logic. |
 
 The shared flow is: load a map, construct a `GridWorld`, run a planner, and
 display its result. For VI, the caller can also simulate an episode using the
@@ -126,6 +129,43 @@ measurements and need not match.
 
 A converged value function does not prove the goal is reachable. On `no_path`,
 A* reports no path and the VI episode ends unsuccessfully at its step limit.
+
+## Browser API
+
+The browser requests an endpoint such as:
+
+```text
+GET /api/solve?map=m05_a&p=0.8&gamma=0.95&seed=42
+```
+
+`api/solve.py` parses the query, calls `parse_params()` and `solve()` from
+`warehouse/web.py`, and returns JSON. Invalid parameters produce HTTP 400
+with an `error` message.
+
+| Parameter | Default | Accepted values |
+| --- | --- | --- |
+| `map` | `m05_a` | The nine main map names or `no_path`. |
+| `p` | `0.8` | `1.0`, `0.9`, `0.8`, or `0.7`. |
+| `gamma` | `0.95` | `0.80` through `0.99`, inclusive. |
+| `seed` | `42` | An integer from `0` through `1000000`. |
+
+`p` and `gamma` are rounded to two decimal places before validation. These
+checks belong to the web layer; direct Python calls do not apply them.
+
+The response groups results into `map`, `astar`, `bfs`, `vi`, and `episode`.
+For JSON compatibility, VI values are lists of `[x, y, value]` and the policy
+is a list of `[x, y, action]`. The browser draws these results as SVG.
+
+Planning is cached in memory for up to 64 `(map, p, gamma)` combinations.
+Changing only the seed reuses the plan and samples another episode. Cached
+planning times describe the original computation; timing fields may vary
+across uncached runs. Successful HTTP responses also request a one-day shared
+cache lifetime.
+
+`vercel.json` includes `warehouse/` and `maps/` in the Python function and sets
+its maximum duration to 30 seconds. The browser page requires `/api/solve`;
+opening `public/index.html` alone does not run the backend. Use the Streamlit
+command above for the local demo.
 
 ## Experiments and verification
 

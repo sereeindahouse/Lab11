@@ -15,7 +15,8 @@ def draw(env: GridWorld, ax=None, path: list[State] | None = None,
          expanded: list[State] | None = None, robot: State | None = None,
          trail: list[State] | None = None, title: str | None = None,
          coords: bool = False):
-    """coords=True үед тэнхлэг дээр баганын (x) ба мөрийн (y) дугаарыг харуулна."""
+    """Зураглал, зам, policy, утгын зургийг ax дээр зурна (ax байхгүй бол шинээр үүсгэнэ).
+    coords=True үед тэнхлэг дээр баганын (x) ба мөрийн (y) дугаарыг харуулна."""
     if ax is None:
         _, ax = plt.subplots(figsize=(5, 5))
     H, W = env.height, env.width

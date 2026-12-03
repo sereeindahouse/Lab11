@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import random
+from collections import deque
 
 ACTIONS = ("U", "D", "L", "R")
 DELTA = {"U": (0, -1), "D": (0, 1), "L": (-1, 0), "R": (1, 0)}
@@ -27,6 +28,13 @@ GOAL_REWARD = 50.0
 STEP_REWARD = -1.0
 
 State = tuple[int, int]
+
+
+def check_p(p: float) -> None:
+    """Гулсалтын магадлал p нь [0, 1] завсарт байхыг шалгана, үгүй бол ValueError.
+    (11.17-ны кодын шалгалт: p = 1.2 өгөхөд магадлалын нийлбэр 1.2 болдог байсан.)"""
+    if not 0.0 <= p <= 1.0:
+        raise ValueError(f"p нь 0-ээс 1-ийн хооронд байх ёстой, өгсөн: {p}")
 
 
 @dataclass
@@ -45,15 +53,18 @@ class GridWorld:
     # ---------- ачаалах ----------
     @classmethod
     def from_string(cls, text: str, name: str = "map") -> "GridWorld":
+        """Олон мөрт текстээс зураглал үүсгэнэ (хоосон мөр, захын зайг хаяна)."""
         rows = [r.strip() for r in text.strip().splitlines() if r.strip()]
         return cls(rows, name)
 
     @classmethod
     def from_file(cls, path: str | Path) -> "GridWorld":
+        """maps/*.txt файлаас зураглал ачаална; нэр нь файлын нэр (жишээ нь m10_b)."""
         path = Path(path)
         return cls.from_string(path.read_text(encoding="utf-8"), path.stem)
 
     def _find(self, ch: str) -> State:
+        """Зураглалаас ch тэмдэгтийн анхны байрлалыг (x, y) олно."""
         for y, row in enumerate(self.grid):
             x = row.find(ch)
             if x >= 0:
@@ -62,10 +73,12 @@ class GridWorld:
 
     # ---------- үндсэн дүрэм ----------
     def in_bounds(self, s: State) -> bool:
+        """s нүд зураглалын хүрээн дотор эсэх."""
         x, y = s
         return 0 <= x < self.width and 0 <= y < self.height
 
     def is_free(self, s: State) -> bool:
+        """s нүд хүрээн дотор бөгөөд саад биш эсэх."""
         return self.in_bounds(s) and self.grid[s[1]][s[0]] != "#"
 
     def states(self) -> list[State]:
@@ -74,6 +87,7 @@ class GridWorld:
                 if self.grid[y][x] != "#"]
 
     def is_terminal(self, s: State) -> bool:
+        """Зорилго (G) бол төгсгөлийн төлөв."""
         return s == self.goal
 
     def move(self, s: State, a: str) -> State:
@@ -83,11 +97,13 @@ class GridWorld:
         return nxt if self.is_free(nxt) else s
 
     def reward(self, s: State, a: str, s_next: State) -> float:
+        """R(s, a, s'): G-д орвол +50, бусад алхам −1."""
         return GOAL_REWARD if s_next == self.goal else STEP_REWARD
 
     def transitions(self, s: State, a: str, p: float = 1.0) -> list[tuple[float, State]]:
         """P(s' | s, a)-г (магадлал, s') жагсаалтаар буцаана.
         Нэг s' рүү хоёр чиглэл хүргэвэл магадлалыг нь нэмнэ (жишээ нь хоёр тал хана)."""
+        check_p(p)
         if self.is_terminal(s):
             return [(1.0, s)]
         side = (1.0 - p) / 2.0
@@ -101,6 +117,7 @@ class GridWorld:
 
     def sample_step(self, s: State, a: str, p: float, rng: random.Random) -> State:
         """Магадлалт орчинд нэг алхмыг санамсаргүйгээр гүйцэтгэнэ."""
+        check_p(p)
         u = rng.random()
         if u < p:
             direction = a
@@ -118,6 +135,20 @@ class GridWorld:
             if nxt != s:
                 out.append(nxt)
         return out
+
+    def reachable_states(self) -> list[State]:
+        """G-д хүрч чадах чөлөөт нүднүүд (G-ээс BFS).
+        Хөдөлгөөн тэгш хэмтэй (хөрш рүү явж чадвал буцаж чадна) тул G-ээс хүрэх нүд
+        нь G-д хүрч чадах нүдтэй ижил. Хаалттай нүдийг VI-аас хасахад ашиглана."""
+        seen = {self.goal}
+        q = deque([self.goal])
+        while q:
+            s = q.popleft()
+            for nxt in self.neighbors(s):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    q.append(nxt)
+        return [s for s in self.states() if s in seen]
 
     def render(self, path: list[State] | None = None,
                policy: dict[State, str] | None = None) -> str:

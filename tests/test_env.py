@@ -70,3 +70,28 @@ def test_9_zuraglal_achaalagdana(name):
     size = int(name[1:3])
     assert (env.width, env.height) == (size, size)
     assert env.is_free(env.start) and env.is_free(env.goal)
+
+
+@pytest.mark.parametrize("p", [1.2, -0.1])
+def test_p_hiliin_gadna_aldaa(p):
+    # p нь [0, 1]-ээс гарвал ValueError (өмнө нь магадлалын нийлбэр 1.2 болдог байсан)
+    with pytest.raises(ValueError):
+        SMALL.transitions((1, 1), "U", p=p)
+    with pytest.raises(ValueError):
+        SMALL.sample_step((1, 1), "U", p, random.Random(0))
+
+
+def test_saadgui_nud_zorilgod_hurdeg_eseh():
+    # m10_c-д 1, m20_c-д 5 чөлөөт нүд G-д хүрч чадахгүй; m05_a-д бүгд хүрнэ
+    m10 = load("m10_c")
+    assert len(m10.states()) - len(m10.reachable_states()) == 1
+    m20 = load("m20_c")
+    assert len(m20.states()) - len(m20.reachable_states()) == 5
+    m05 = load("m05_a")
+    assert len(m05.states()) - len(m05.reachable_states()) == 0
+
+
+@pytest.mark.parametrize("name", MAIN_MAPS)
+def test_zorilgo_reachable_dotor_baina(name):
+    env = load(name)
+    assert env.goal in env.reachable_states()

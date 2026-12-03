@@ -4,8 +4,8 @@ from __future__ import annotations
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
-from matplotlib.colors import ListedColormap
+from matplotlib.collections import PatchCollection
+from matplotlib.patches import Rectangle
 
 from .env import ARROW, GridWorld, State
 
@@ -13,21 +13,35 @@ from .env import ARROW, GridWorld, State
 def draw(env: GridWorld, ax=None, path: list[State] | None = None,
          policy: dict[State, str] | None = None, values: dict[State, float] | None = None,
          expanded: list[State] | None = None, robot: State | None = None,
-         trail: list[State] | None = None, title: str | None = None):
+         trail: list[State] | None = None, title: str | None = None,
+         coords: bool = False):
+    """coords=True үед тэнхлэг дээр баганын (x) ба мөрийн (y) дугаарыг харуулна."""
     if ax is None:
         _, ax = plt.subplots(figsize=(5, 5))
     H, W = env.height, env.width
-    walls = np.array([[1 if env.grid[y][x] == "#" else 0 for x in range(W)] for y in range(H)])
 
+    # Нүд бүрийг вектор тэгш өнцөгтөөр зурна (imshow шиг растер биш) — томруулахад бүдгэрэхгүй.
+    cmap = plt.get_cmap("YlGn")
     if values:
-        arr = np.full((H, W), np.nan)
-        for (x, y), v in values.items():
-            arr[y, x] = v
-        ax.imshow(arr, cmap="YlGn", origin="upper")
-        ax.imshow(np.ma.masked_where(walls == 0, walls),
-                  cmap=ListedColormap(["#5b4636"]), origin="upper")
-    else:
-        ax.imshow(walls, cmap=ListedColormap(["#f7f5ef", "#5b4636"]), origin="upper")
+        vlo, vhi = min(values.values()), max(values.values())
+        span = (vhi - vlo) or 1.0
+    cells, colors, edges = [], [], []
+    for y in range(H):
+        for x in range(W):
+            if env.grid[y][x] == "#":
+                color = edge = "#5b4636"
+            elif values and (x, y) in values:
+                color, edge = cmap(0.08 + 0.85 * (values[(x, y)] - vlo) / span), "#ffffff"
+            else:
+                color, edge = "#f7f5ef", "#dcdfe4"
+            cells.append(Rectangle((x - .5, y - .5), 1, 1))
+            colors.append(color)
+            edges.append(edge)
+    ax.add_collection(PatchCollection(cells, facecolors=colors, edgecolors=edges,
+                                      linewidths=.6, zorder=0))
+    ax.set_xlim(-.5, W - .5)
+    ax.set_ylim(H - .5, -.5)
+    ax.set_aspect("equal")
 
     if expanded:
         xs, ys = zip(*expanded)
@@ -63,10 +77,16 @@ def draw(env: GridWorld, ax=None, path: list[State] | None = None,
     if robot:
         ax.plot(*robot, marker="o", ms=max(5, 18 - W / 2), color="#ff7f00", mec="black")
 
-    ax.set_xticks(np.arange(-.5, W, 1), minor=True)
-    ax.set_yticks(np.arange(-.5, H, 1), minor=True)
-    ax.grid(which="minor", color="#cfcfcf", lw=.4)
-    ax.tick_params(which="both", length=0, labelbottom=False, labelleft=False)
+    for spine in ax.spines.values():
+        spine.set_color("#cfd4dc")
+    if coords:
+        ax.set_xticks(range(W))
+        ax.set_yticks(range(H))
+        ax.tick_params(which="major", length=0, labelsize=max(5, 10 - W / 5),
+                       labeltop=True, labelbottom=False)
+        ax.tick_params(which="minor", length=0)
+    else:
+        ax.tick_params(which="both", length=0, labelbottom=False, labelleft=False)
     if title:
         ax.set_title(title, fontsize=10)
     return ax

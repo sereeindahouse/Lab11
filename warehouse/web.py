@@ -42,11 +42,13 @@ def parse_params(q: dict[str, str]) -> tuple[str, float, float, int]:
 
 @lru_cache(maxsize=64)
 def _plan(name: str, p: float, gamma: float):
+    """Зураглал, A*, BFS, Value Iteration-ийг нэг удаа тооцоолж кэшлэнэ."""
     env = load(name)
     return env, astar(env), bfs(env), value_iteration(env, p=p, gamma=gamma)
 
 
 def solve(name: str, p: float, gamma: float, seed: int) -> dict:
+    """Шалгагдсан параметрээр үр дүнг вэбт зориулсан JSON-д тохирох dict болгон буцаана."""
     env, a, b, r = _plan(name, p, gamma)
     ep = run_episode(env, r.policy, p, random.Random(seed))
     return {

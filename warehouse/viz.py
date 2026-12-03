@@ -14,6 +14,7 @@ def draw(env: GridWorld, ax=None, path: list[State] | None = None,
          policy: dict[State, str] | None = None, values: dict[State, float] | None = None,
          expanded: list[State] | None = None, robot: State | None = None,
          trail: list[State] | None = None, title: str | None = None):
+    """Зураглал, зам, policy, утгын зургийг ax дээр зурна (ax байхгүй бол шинээр үүсгэнэ)."""
     if ax is None:
         _, ax = plt.subplots(figsize=(5, 5))
     H, W = env.height, env.width

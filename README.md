@@ -20,6 +20,7 @@ python -m pytest                 # бүх тест
 python scripts/make_maps.py      # maps/*.txt дахин үүсгэх (seed=42)
 python scripts/run_astar.py      # results/astar_results.csv, astar_paths.png
 python scripts/run_vi.py         # results/vi_results.csv, vi_convergence.*, vi_policy_p08.png
+python scripts/run_episodes.py   # results/episodes_p08.csv (900 мөр), episodes_summary.csv, episodes_p08.png
 python -m warehouse.cli --map m10_b --algo astar          # командын мөрийн хувилбар
 python -m warehouse.cli --map m05_a --algo vi --p 0.8 --episode
 python -m streamlit run app.py   # демо (хөтөч дээр http://localhost:8501)
@@ -38,11 +39,12 @@ python -m streamlit run app.py   # демо (хөтөч дээр http://localhos
 | `warehouse/astar.py` | A* (Манхэттэн h), BFS тулгалт | XI | Сэргэлэн |
 | `scripts/run_astar.py` | A* хэмжилт → CSV, зураг | XI | Сэргэлэн |
 | `warehouse/viz.py`, `warehouse/cli.py`, `app.py` | Зураг, CLI, Streamlit прототип | XII | Хамт |
-| `public/index.html`, `api/solve.py`, `warehouse/web.py`, `vercel.json` | Вэб интерфэйс, JSON API, Vercel тохиргоо | | |
+| `warehouse/generate.py` | Зураглал үүсгэгч: a (тавиурын өргөн/урт), b (коридорын өргөн), c (нягт, seed) | XIV | |
+| `warehouse/experiment.py`, `scripts/run_episodes.py` | p=1 харьцуулалт (VI = A*), 900 оролдлого → CSV, зураг | XIV | Сэргэлэн |
 | `warehouse/vi.py` | Value Iteration, policy, нэг оролдлого | XIII | Ариунбилэг |
 | `scripts/run_vi.py`, `docs/gar_tootsoo.md` | VI хэмжилт, гар тооцоо | XIII | Ариунбилэг |
 | `experiments.ipynb` | Бүх туршилтыг нэг дор | X–XIII | Хамт |
-| `tests/` | Орчин, A*, VI, вэб API-ийн тест | X–XIII | |
+| `tests/` | Орчин, A*, VI, зураглал үүсгэгч, оролдлогын тест | X–XIII | |
 
 ## Загвар
 
@@ -59,5 +61,6 @@ python -m streamlit run app.py   # демо (хөтөч дээр http://localhos
 - [x] XI: A*, BFS тулгалт, 3 үндсэн тест, хэмжилт
 - [x] XII: CLI + Streamlit прототип
 - [x] XIII: Value Iteration, үйлдэл сонголт, гар тооцоо, нийлэлтийн график
-- [ ] XIV: p=1 харьцуулалт, p=0.8 үед 900 оролдлого → CSV
+- [x] XIV: p=1 харьцуулалт (9/9 VI = A*), p=0.8 үед 900 оролдлого → CSV (900/900 амжилттай)
+- [ ] XIV нэмэлт: γ = 0.99 ба in-place шинэчлэлт
 - [ ] XV–XVI: тайлан, демо, эцсийн багц

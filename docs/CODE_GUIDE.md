@@ -33,11 +33,10 @@ the Streamlit demo need the additional packages in `requirements.txt`.
 | [warehouse/cli.py](../warehouse/cli.py) | Command-line entry point for either algorithm. |
 | [warehouse/viz.py](../warehouse/viz.py) | Matplotlib drawings shared by the demo and experiment scripts. |
 | [app.py](../app.py) | Local Streamlit interface. |
-| [public/index.html](../public/index.html) | Browser interface with SVG drawings and episode playback. |
-| [api/solve.py](../api/solve.py) | HTTP handler for the browser interface. |
-| [warehouse/web.py](../warehouse/web.py) | Request validation, cached planning, and JSON response assembly. |
+| [warehouse/generate.py](../warehouse/generate.py) | Parameterized map generators (shelf rows, serpentine, random); shared by `make_maps.py` and the demo. |
+| [warehouse/experiment.py](../warehouse/experiment.py) | Multi-episode evaluation and the p=1 VI-vs-A* check. |
 | [scripts/](../scripts/) | Map generation and experiment exports. |
-| [tests/](../tests/) | Checks for the environment, search, VI, and web response logic. |
+| [tests/](../tests/) | Checks for the environment, search, VI, map generators, and episode evaluation. |
 
 The shared flow is: load a map, construct a `GridWorld`, run a planner, and
 display its result. For VI, the caller can also simulate an episode using the
@@ -128,49 +127,13 @@ measurements and need not match.
 A converged value function does not prove the goal is reachable. On `no_path`,
 A* reports no path and the VI episode ends unsuccessfully at its step limit.
 
-## Browser API
-
-The browser requests an endpoint such as:
-
-```text
-GET /api/solve?map=m05_a&p=0.8&gamma=0.95&seed=42
-```
-
-`api/solve.py` parses the query, calls `parse_params()` and `solve()` from
-`warehouse/web.py`, and returns JSON. Invalid parameters produce HTTP 400
-with an `error` message.
-
-| Parameter | Default | Accepted values |
-| --- | --- | --- |
-| `map` | `m05_a` | The nine main map names or `no_path`. |
-| `p` | `0.8` | `1.0`, `0.9`, `0.8`, or `0.7`. |
-| `gamma` | `0.95` | `0.80` through `0.99`, inclusive. |
-| `seed` | `42` | An integer from `0` through `1000000`. |
-
-`p` and `gamma` are rounded to two decimal places before validation. These
-checks belong to the web layer; direct Python calls do not apply them.
-
-The response groups results into `map`, `astar`, `bfs`, `vi`, and `episode`.
-For JSON compatibility, VI values are lists of `[x, y, value]` and the policy
-is a list of `[x, y, action]`. The browser draws these results as SVG.
-
-Planning is cached in memory for up to 64 `(map, p, gamma)` combinations.
-Changing only the seed reuses the plan and samples another episode. Cached
-planning times describe the original computation; timing fields may vary
-across uncached runs. Successful HTTP responses also request a one-day shared
-cache lifetime.
-
-`vercel.json` includes `warehouse/` and `maps/` in the Python function and sets
-its maximum duration to 30 seconds. The browser page requires `/api/solve`;
-opening `public/index.html` alone does not run the backend. Use the Streamlit
-command above for the local demo.
-
 ## Experiments and verification
 
 ```bash
 python scripts/make_maps.py
 python scripts/run_astar.py
 python scripts/run_vi.py
+python scripts/run_episodes.py
 ```
 
 `make_maps.py` rewrites the map files. `run_astar.py` writes
@@ -179,10 +142,12 @@ the median of 30 runs. `run_vi.py` evaluates the nine maps at `p=1` and `p=0.8`,
 uses the median of five planning runs, and writes `vi_results.csv`,
 `vi_convergence.csv`, `vi_convergence.png`, and `vi_policy_p08.png` under
 `results/`. Re-running experiments replaces these outputs and can change the
-timing measurements. The VI script measures planning; the 900-episode
-evaluation remains a separate milestone in the README.
+timing measurements. The VI script measures planning. `run_episodes.py` runs 100 episodes per
+map (900 total) at `p=0.8`, seed `42 + i` for episode `i`, with a 200-step
+limit, and writes `episodes_p08.csv`, `episodes_summary.csv`, and
+`episodes_p08.png`; `--max-steps` and `--episodes` change those settings.
+The same evaluation is available in the Streamlit "Олон оролдлого" tab.
 
 Run `python -m pytest -q` to check movement and transition behavior, A* costs
-against BFS, VI against worked examples, episode behavior, and web parameter
-validation and JSON serialization. `tests/test_web.py` exercises the Python
-response logic directly; it does not test a deployed HTTP server or browser.
+against BFS, VI against worked examples, episode behavior, map generators (defaults reproduce
+the files in `maps/`), and the episode evaluation.

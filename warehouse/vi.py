@@ -25,6 +25,7 @@ class VIResult:
     converged: bool
     deltas: list[float] = field(default_factory=list)   # давталт бүрийн max|ΔV|
     plan_ms: float = 0.0
+    history: list[dict[State, float]] = field(default_factory=list)  # V_1..V_k (keep_history үед)
 
 
 def q_value(env: GridWorld, V: dict[State, float], s: State, a: str,
@@ -44,11 +45,14 @@ def greedy_policy(env: GridWorld, V: dict[State, float], p: float,
 
 
 def value_iteration(env: GridWorld, p: float = 1.0, gamma: float = 0.95,
-                    theta: float = 1e-6, max_iter: int = 10_000) -> VIResult:
+                    theta: float = 1e-6, max_iter: int = 10_000,
+                    keep_history: bool = False) -> VIResult:
+    """keep_history=True үед давталт бүрийн V-г хадгална (демогийн анимацид)."""
     t0 = time.perf_counter()
     states = env.states()
     V = {s: 0.0 for s in states}
     deltas: list[float] = []
+    history: list[dict[State, float]] = []
     converged = False
     for _ in range(max_iter):
         V_new = {}
@@ -60,12 +64,14 @@ def value_iteration(env: GridWorld, p: float = 1.0, gamma: float = 0.95,
         delta = max(abs(V_new[s] - V[s]) for s in states)
         V = V_new                      # синхрон (бүх s-ийг хуучин V_k-аар) шинэчилнэ
         deltas.append(delta)
+        if keep_history:
+            history.append(V)
         if delta < theta:
             converged = True
             break
     policy = greedy_policy(env, V, p, gamma)
     return VIResult(V, policy, len(deltas), converged, deltas,
-                    (time.perf_counter() - t0) * 1000)
+                    (time.perf_counter() - t0) * 1000, history)
 
 
 def run_episode(env: GridWorld, policy: dict[State, str], p: float,

@@ -117,6 +117,11 @@
     .metrics.four { grid-template-columns: repeat(2, 1fr); }
   }
   .stepbar .spdlabel { flex-basis: 100%; margin-bottom: -6px; font-size: 12px; color: var(--muted); }
+  .dynrow { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+  .dynhead { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 14px; }
+  .dyngrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-top: 8px; }
+  .dyngrid label { margin: 6px 0 0; }
+  @media (max-width: 900px) { .dynrow, .dyngrid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -194,6 +199,7 @@
       <button data-tab="a" class="on">A* хайлт (p=1)</button>
       <button data-tab="v">Value Iteration</button>
       <button data-tab="e">Олон оролдлого (900)</button>
+      <button data-tab="d">Динамик саад</button>
     </div>
 
     <div id="error" class="alert err" hidden></div>
@@ -319,6 +325,50 @@
         <svg id="epChart" class="epchart" viewBox="0 0 640 300"></svg>
       </div>
     </section>
+
+    <section id="tab-d" hidden>
+      <p class="note">Робот G рүү явж байхад <b>замын өмнө нь</b> санамсаргүй хайрцаг (улбар шар) гарч ирээд хэдэн
+        алхмын дараа алга болно. <b>A* (дахин төлөвлөх)</b> робот зам хаагдмагц шинэ зам олно, зам огт үлдээгүй бол
+        хүлээнэ. <b>A* (сохор)</b> робот анхны замаасаа гарахгүй — хаагдвал хайрцаг алга болтол зогсоно.
+        Хоёуланд ижил seed, ижил дүрэм. Явж байхад нүдэн дээр дарж өөрөө хайрцаг тавьж болно.</p>
+      <div class="card ctrl">
+        <div class="ctitle">УДИРДЛАГА</div>
+        <div class="stepbar">
+          <button id="dynRun" class="primary">▶ Ажиллуулах</button>
+          <button id="dynReset">Эхлэл рүү</button>
+          <span class="spdlabel">Хурд</span>
+          <div class="seg spdseg">
+            <button class="spd" data-s="0">Удаан</button>
+            <button class="spd on" data-s="1">Дунд</button>
+            <button class="spd" data-s="2">Хурдан</button>
+          </div>
+        </div>
+        <div class="dyngrid">
+          <label>Саад гарах магадлал (алхам бүрт) <span class="val" id="dynRateVal"></span>
+            <input type="range" id="dynRate" min="0" max="0.5" step="0.05" value="0.15"></label>
+          <label>Саад хэдэн алхам байх <span class="val" id="dynLifeVal"></span>
+            <input type="range" id="dynLife" min="3" max="30" step="1" value="10"></label>
+        </div>
+      </div>
+      <div class="dynrow">
+        <div class="card">
+          <div class="dynhead"><b>A* (дахин төлөвлөх)</b> <span id="dynStatR" class="runinfo"></span></div>
+          <svg class="grid" id="gridDR"></svg>
+        </div>
+        <div class="card">
+          <div class="dynhead"><b>A* (сохор)</b> <span id="dynStatB" class="runinfo"></span></div>
+          <svg class="grid" id="gridDB"></svg>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#ff9f1c"></i>гэнэтийн саад (тоо = үлдсэн алхам)</span>
+        <span><i style="background:var(--path)"></i>одоогийн төлөвлөгөө</span>
+        <span><i style="background:#bbb"></i>өмнөх (хаагдсан) төлөвлөгөө</span>
+        <span><i style="background:var(--trail)"></i>явсан зам</span>
+      </div>
+      <table style="margin-top:12px"><thead><tr><th>робот</th><th>төлөв</th><th>явсан алхам</th><th>хүлээсэн</th>
+        <th>дахин төлөвлөсөн</th><th>нийт хугацаа</th></tr></thead><tbody id="dynBody"></tbody></table>
+    </section>
   </main>
 </div>
 
@@ -400,6 +450,8 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   $("tab-a").hidden = state.tab !== "a";
   $("tab-v").hidden = state.tab !== "v";
   $("tab-e").hidden = state.tab !== "e";
+  $("tab-d").hidden = state.tab !== "d";
+  if (state.tab === "d" && !dyn.started) dynReset();
 });
 document.querySelectorAll("input[name=escope]").forEach(r => r.onchange = () => { state.epScope = r.value; });
 $("epRun").onclick = runEpisodes;
@@ -714,6 +766,7 @@ function render(d, fresh) {
     `<span class="chip g">Зорилго G <b>(${m.goal[0]}, ${m.goal[1]})</b></span>`;
   $("mapText").textContent = m.text || "—";
   if (fresh) $("infoA").textContent = "";
+  if (fresh && typeof dyn !== "undefined") { stopDyn(); dyn.started = false; dyn.bots = []; if (state.tab === "d") dynReset(); }
   if (fresh) { $("step").max = d.episode.trail.length - 1; $("step").value = d.episode.trail.length - 1; }
   drawA(d); drawV(d); drawConv(d.vi.deltas);
   const fmt = v => v === null ? "—" : v;
@@ -915,6 +968,136 @@ function drawEpChart(sums, rows) {
 
 // ---------- init ----------
 buildControls();
+
+// ---------- dynamic obstacles (Динамик саад) ----------
+// Бүх зүйл хөтөч дээр: astarLocal-оор (сервертэй яг ижил A*) дахин төлөвлөнө.
+const DYN_STEP_MS = [260, 120, 45];                  // Удаан / Дунд / Хурдан — нэг алхамд
+const DYN_MAX = 600;                                 // нийт хугацааны хязгаар (tick)
+const dyn = { started: false, timer: null, t: 0, bots: [] };
+function mulberry32(a) {                             // seed-тэй жижиг PRNG (робот бүрт ижил дараалал)
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function dynPlan(m, boxes, from) {                   // хайрцгийг саад гэж үзэн from-оос G хүртэл
+  const grid = m.grid.map((row, y) => [...row].map((c, x) => boxes.has(x + "," + y) ? "#" : c).join(""));
+  return astarLocal(Object.assign({}, m, { grid, start: from }), m.goal).path;
+}
+function dynNewBot(kind, m, seed) {
+  const path = dynPlan(m, new Map(), m.start);
+  return { kind, pos: m.start.slice(), plan: path, old: null, trail: [m.start.slice()], boxes: new Map(),
+           rng: mulberry32(seed), moves: 0, waits: 0, replans: 0, done: false, stuck: false, end: null };
+}
+function dynReset() {
+  stopDyn();
+  const d = state.data;
+  if (!d) return;
+  const m = d.map, seed = state.seed;
+  dyn.t = 0; dyn.started = true;
+  dyn.bots = [dynNewBot("replan", m, seed), dynNewBot("blind", m, seed)];
+  dynDraw();
+}
+function stopDyn() {
+  if (dyn.timer) clearInterval(dyn.timer);
+  dyn.timer = null;
+  $("dynRun").textContent = "▶ Ажиллуулах";
+}
+function dynSpawn(b, m, rate, life) {
+  // Замын өмнө (1–6 алхмын зайд) санамсаргүй нүдэнд хайрцаг гаргана: робот, S, G дээр биш
+  if (!b.plan || b.rng() >= rate) return;
+  const i = b.plan.findIndex(c => c[0] === b.pos[0] && c[1] === b.pos[1]);
+  const ahead = b.plan.slice(i + 1, i + 7).filter(([x, y]) =>
+    !(x === m.goal[0] && y === m.goal[1]) && !(x === m.start[0] && y === m.start[1]) && !b.boxes.has(x + "," + y));
+  if (!ahead.length) return;
+  const [x, y] = ahead[Math.floor(b.rng() * ahead.length)], k = x + "," + y;
+  // Хүн гарц руу орж ирсэн мэт: G-г бүр мөсөн тусгаарлах нүдэнд (цорын ганц гарц) гаргахгүй
+  const test = new Map(b.boxes); test.set(k, life);
+  if (dynPlan(m, test, b.pos)) b.boxes.set(k, life);
+}
+function dynStep(b, m, rate, life) {
+  if (b.done) return;
+  for (const [k, v] of b.boxes) v <= 1 ? b.boxes.delete(k) : b.boxes.set(k, v - 1);   // хугацаа дуусвал алга
+  dynSpawn(b, m, rate, life);
+  const blocked = c => b.boxes.has(c[0] + "," + c[1]);
+  const i = b.plan ? b.plan.findIndex(c => c[0] === b.pos[0] && c[1] === b.pos[1]) : -1;
+  let next = b.plan && i >= 0 ? b.plan[i + 1] : null;
+  if (b.kind === "replan" && (!b.plan || b.plan.slice(i + 1).some(blocked))) {
+    const np = dynPlan(m, b.boxes, b.pos);           // зам хаагдсан — шинэ зам
+    if (np) { if (b.plan) { b.old = b.plan; b.replans++; } b.plan = np; next = np[1]; }
+    else { b.plan = null; next = null; }
+  }
+  if (next && !blocked(next)) { b.pos = next.slice(); b.trail.push(b.pos.slice()); b.moves++; b.stuck = false; }
+  else { b.waits++; b.stuck = true; }
+  if (b.pos[0] === m.goal[0] && b.pos[1] === m.goal[1]) { b.done = true; b.end = dyn.t; }
+}
+function dynTick() {
+  const m = state.data.map, rate = +$("dynRate").value, life = +$("dynLife").value;
+  dyn.t++;
+  for (const b of dyn.bots) dynStep(b, m, rate, life);
+  dynDraw();
+  if (dyn.bots.every(b => b.done) || dyn.t >= DYN_MAX) stopDyn();
+}
+function dynDrawOne(svg, b, m) {
+  const sc = scaleOf(m);
+  baseGrid(svg, m, () => "#f7f5ef");
+  for (const [k, v] of b.boxes) {
+    const [x, y] = k.split(",").map(Number);
+    el("rect", { x: x - .42, y: y - .42, width: .84, height: .84, rx: .08, fill: "#ff9f1c",
+                 stroke: "#b35c00", "stroke-width": .04 }, svg);
+    if (m.width <= 15) text(svg, x, y + .02, String(v), { "font-size": .34, fill: "#5a2d00", "font-weight": 700 });
+  }
+  const w = Math.max(.06, .14 * sc - m.width / 300);
+  if (b.old && b.kind === "replan") polyline(svg, b.old, "#bbb", w * .8, .9);
+  if (b.plan) {
+    const i = Math.max(0, b.plan.findIndex(c => c[0] === b.pos[0] && c[1] === b.pos[1]));
+    polyline(svg, b.plan.slice(i), "#d7301f", w);
+  }
+  polyline(svg, b.trail, "#6a51a3", w * .7, .85);
+  badge(svg, m.start, "S", "#2171b5", sc); badge(svg, m.goal, "G", "#238b45", sc);
+  robot(svg, b.pos, sc);
+}
+function dynStatus(b) {
+  if (b.done) return "✅ хүрсэн";
+  if (!dyn.timer && dyn.t >= DYN_MAX) return "⛔ хязгаарт хүрсэн";
+  if (b.stuck) return "⏳ хүлээж байна";
+  return dyn.t ? "явж байна" : "бэлэн";
+}
+function dynDraw() {
+  const m = state.data.map, [r, bl] = dyn.bots;
+  if (!r) return;
+  dynDrawOne($("gridDR"), r, m); dynDrawOne($("gridDB"), bl, m);
+  $("dynStatR").textContent = `${dynStatus(r)} · дахин төлөвлөсөн ${r.replans}`;
+  $("dynStatB").textContent = dynStatus(bl);
+  $("dynRateVal").textContent = Math.round(+$("dynRate").value * 100) + "%";
+  $("dynLifeVal").textContent = $("dynLife").value + " алхам";
+  const row = (name, b) => `<tr><td>${name}</td><td>${dynStatus(b)}</td><td class="n">${b.moves}</td>` +
+    `<td class="n">${b.waits}</td><td class="n">${b.kind === "replan" ? b.replans : "—"}</td>` +
+    `<td class="n">${b.done ? b.end : dyn.t}</td></tr>`;
+  $("dynBody").innerHTML = row("A* (дахин төлөвлөх)", r) + row("A* (сохор)", bl);
+}
+$("dynRun").onclick = () => {
+  if (dyn.timer) return stopDyn();
+  if (!dyn.started || dyn.bots.every(b => b.done) || dyn.t >= DYN_MAX) dynReset();
+  $("dynRun").textContent = "⏸ Зогсоох";
+  dyn.timer = setInterval(dynTick, DYN_STEP_MS[state.speed ?? 1]);
+};
+$("dynReset").onclick = dynReset;
+$("dynRate").oninput = $("dynLife").oninput = () => dyn.bots.length && dynDraw();
+for (const id of ["gridDR", "gridDB"]) {             // нүдэн дээр дарж хоёр талд ижил хайрцаг тавина
+  const svg = $(id);
+  svg.addEventListener("mousedown", e => { if (e.button === 0) e.preventDefault(); });
+  svg.addEventListener("mousemove", e => {
+    const c = cellAt(svg, e);
+    svg.style.cursor = c && !c.wall && !c.start ? "pointer" : c ? "not-allowed" : "";
+  });
+  svg.addEventListener("click", e => {
+    const c = cellAt(svg, e), m = state.data && state.data.map;
+    if (!c || c.wall || c.start || !dyn.bots.length) return;
+    if (c.x === m.goal[0] && c.y === m.goal[1]) return;
+    for (const b of dyn.bots)
+      if (!(b.pos[0] === c.x && b.pos[1] === c.y)) b.boxes.set(c.x + "," + c.y, +$("dynLife").value);
+    dynDraw();
+  });
+}
 bindGrid($("gridA")); bindGrid($("gridV"));
 syncControls();
 load();

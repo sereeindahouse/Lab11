@@ -3,7 +3,8 @@
     python scripts/serve_web.py            # http://127.0.0.1:8000
     python scripts/serve_web.py --port 8600
 
-public/ доторх статик файлыг өгч, /api/solve хүсэлтийг api/solve.py-ийн handler руу дамжуулна.
+public/ доторх статик файлыг өгч, /api/solve хүсэлтийг api/solve.py-ийн handler руу,
+/api/episodes хүсэлтийг api/episodes.py-ийн handler руу дамжуулна.
 """
 from __future__ import annotations
 
@@ -15,18 +16,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "api"))
 
-from solve import handler as ApiHandler  # noqa: E402
+# Хоёулаа `handler` нэртэй тул өөр нэрээр импортлоно
+from solve import handler as SolveHandler  # noqa: E402
+from episodes import handler as EpisodesHandler  # noqa: E402
+
+API_ROUTES = {"/api/solve": SolveHandler, "/api/episodes": EpisodesHandler}
 
 
 class LocalHandler(SimpleHTTPRequestHandler):
-    """Статик файл + /api/solve."""
+    """Статик файл + /api/solve + /api/episodes."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / "public"), **kwargs)
 
     def do_GET(self) -> None:
-        if self.path.split("?", 1)[0] == "/api/solve":
-            ApiHandler.do_GET(self)
+        api = API_ROUTES.get(self.path.split("?", 1)[0])
+        if api is not None:
+            api.do_GET(self)
         else:
             super().do_GET()
 

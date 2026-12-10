@@ -1,4 +1,4 @@
-"""9 зураглалыг (5×5, 10×10, 20×20 тус бүр 3) үүсгэж maps/ хавтаст бичнэ.
+"""18 зураглалыг (5×5, 10×10, 15×15, 20×20, 25×25, 30×30 тус бүр 3) үүсгэж maps/ хавтаст бичнэ.
 
 X долоо хоног · Ариунбилэг
   a — ердийн тавиурын эгнээ (босоо тавиур, хөндлөн гарц)
@@ -56,7 +56,7 @@ def main() -> None:
     MAPS.mkdir(exist_ok=True)
     for name, rows in HAND_5.items():
         write(name, rows)
-    for n in (10, 20):
+    for n in (10, 15, 20, 25, 30):
         write(f"m{n}_a", shelves(n))
         write(f"m{n}_b", serpentine(n))
         write(f"m{n}_c", random_map(n, 0.25, seed=42))

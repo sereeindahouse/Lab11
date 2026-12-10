@@ -36,7 +36,7 @@ python scripts/serve_web.py      # демо: вэб хувилбар (public/ + 
 | Файл | Агуулга | Долоо хоног | Хариуцагч |
 |---|---|---|---|
 | `warehouse/env.py` | Орчин: хил/саад, p=1 ба p=0.8 шилжилт, шагнал | X | Ариунбилэг |
-| `scripts/make_maps.py`, `maps/` | 9 зураглал + `no_path` | X | Ариунбилэг |
+| `scripts/make_maps.py`, `maps/` | 9 үндсэн зураглал (туршилтад) + вэбд 15/25/30 хэмжээтэй 9 нэмэлт + `no_path` | X | Ариунбилэг |
 | `warehouse/astar.py` | A* (Манхэттэн h), BFS тулгалт | XI | Сэргэлэн |
 | `scripts/run_astar.py` | A* хэмжилт → CSV, зураг | XI | Сэргэлэн |
 | `warehouse/viz.py`, `warehouse/cli.py` | Зураг, CLI прототип | XII | Хамт |

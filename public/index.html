@@ -16,8 +16,7 @@
   .layout { display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
   aside { background: var(--panel); border-right: 1px solid var(--line); padding: 24px 20px; }
   main { padding: 28px 36px 48px; min-width: 0; }
-  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; }
-  .caption { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 10px; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 18px 0 6px; }
   label:first-of-type { margin-top: 0; }
   select, input[type=number] { width: 100%; padding: 7px 9px; font: inherit; border: 1px solid var(--line);
@@ -30,53 +29,135 @@
   .seg button:first-child { border-left: 0; }
   .seg button.on { background: var(--accent); color: #fff; }
   .hint { font-size: 12px; color: var(--muted); margin-top: 22px; line-height: 1.45; }
+  .sec { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--muted); text-transform: uppercase;
+         margin: 22px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .sec.first { margin-top: 0; padding-top: 0; border-top: 0; }
+  .opt { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; margin: 6px 0; }
+  .opt input { margin: 0; accent-color: var(--accent); }
+  .btnfull { width: 100%; margin-top: 12px; padding: 7px 10px; font: inherit; border: 1px solid var(--line);
+         border-radius: 6px; background: #fff; cursor: pointer; }
+  .gline { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; margin: 4px 0 8px; }
+  .gline b { font-variant-numeric: tabular-nums; }
+  button.mini { padding: 4px 10px; font: inherit; font-size: 13px; border: 1px solid var(--line);
+         border-radius: 6px; background: #fff; cursor: pointer; }
+  details { margin-top: 14px; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+  pre#mapText { background: #faf9f6; border: 1px solid var(--line); border-radius: 6px; padding: 8px;
+         font-size: 11px; line-height: 1.2; overflow: auto; max-height: 340px; margin: 6px 0 0; }
+  .chips { margin: 0 0 16px; }
+  .chip { display: inline-block; padding: 3px 11px; border: 1px solid var(--line); border-radius: 999px;
+         background: #fff; font-size: 13px; color: var(--muted); margin: 0 6px 6px 0; }
+  .chip b { color: var(--ink); font-weight: 600; }
+  .chip.s { border-color: var(--s); color: var(--s); }
+  .chip.g { border-color: var(--g); color: var(--g); }
+  .chip.s b, .chip.g b { color: inherit; }
   .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
   .tabs button { background: none; border: 0; padding: 8px 14px; font: inherit; cursor: pointer;
          color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
   .row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); gap: 28px; align-items: start; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .ctrl { margin-bottom: 12px; }
+  .ctitle { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
   svg.grid { width: 100%; max-width: 600px; display: block; }
   table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--panel); }
   th, td { border: 1px solid var(--line); padding: 7px 10px; }
   th { text-align: left; background: #faf9f6; font-weight: 600; }
   td.n { text-align: right; font-variant-numeric: tabular-nums; }
   .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .metrics.four { grid-template-columns: repeat(4, 1fr); }
   .metric { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
   .metric .k { font-size: 12px; color: var(--muted); }
   .metric .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .metric .s { font-size: 12px; color: var(--muted); }
   .note { font-size: 14px; color: #3b3f45; margin: 12px 0; }
   .alert { padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
   .alert.err { background: #fde8e6; color: #8a1c12; }
   .alert.warn { background: #fff4d6; color: #7a5a00; }
-  .stepbar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .stepbar input { flex: 1; }
+  .stepbar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .stepbar input[type=range] { flex: 1; min-width: 120px; }
   .stepbar button { padding: 5px 12px; font: inherit; border: 1px solid var(--line); border-radius: 6px;
-         background: #fff; cursor: pointer; min-width: 84px; }
-  .stepbar { flex-wrap: wrap; }
-  .stepbar button, .stepbar .check { white-space: nowrap; }
+         background: #fff; cursor: pointer; min-width: 84px; white-space: nowrap; }
   .stepbar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .stepbar .spdseg { display: inline-flex; flex: 0 0 auto; }
+  .stepbar .spdseg button { min-width: 0; padding: 5px 10px; border: 0; border-radius: 0;
+         border-left: 1px solid var(--line); }
+  .stepbar .spdseg button:first-child { border-left: 0; }
+  .stepbar .spdseg button.on { background: var(--accent); color: #fff; }
+  .spdlabel { font-size: 13px; color: var(--muted); }
   .runinfo { font-size: 13px; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
   .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 5px; }
-  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 10px; color: var(--ink); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 0; color: var(--ink); }
+  .inl { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin: 0; }
+  .inl input[type=number] { width: 96px; }
+  .inl.radios { gap: 12px; color: var(--ink); }
+  .inl.radios input { margin: 0 4px 0 0; accent-color: var(--accent); }
   .loading { opacity: .45; transition: opacity .15s; pointer-events: none; }
   .chart-title { font-size: 13px; color: var(--muted); margin: 16px 0 4px; }
+  .epcap { font-size: 13px; color: var(--muted); margin: 14px 0 8px; }
+  svg.epchart { width: 100%; max-width: 760px; display: block; }
   [hidden] { display: none !important; }
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
     aside { border-right: 0; border-bottom: 1px solid var(--line); }
     main { padding: 20px 16px 40px; }
     .row { grid-template-columns: 1fr; }
+    .metrics.four { grid-template-columns: repeat(2, 1fr); }
   }
+  .stepbar .spdlabel { flex-basis: 100%; margin-bottom: -6px; font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
 <div class="layout">
   <aside>
-    <label for="map">Зураглал</label>
-    <select id="map"></select>
+    <div class="sec first">Зураглал</div>
+    <label class="opt"><input type="radio" name="src" value="builtin" checked> Бэлэн (18 + no_path)</label>
+    <label class="opt"><input type="radio" name="src" value="gen"> Шинээр үүсгэх</label>
 
+    <div id="builtBox">
+      <label for="map">Нэр</label>
+      <select id="map"></select>
+    </div>
+
+    <div id="genBox" hidden>
+      <label>Төрөл</label>
+      <label class="opt"><input type="radio" name="kind" value="a"> a · тавиурын эгнээ</label>
+      <label class="opt"><input type="radio" name="kind" value="b"> b · могой хэлбэр</label>
+      <label class="opt"><input type="radio" name="kind" value="c"> c · санамсаргүй</label>
+      <button id="rnd" class="btnfull">🎲 Санамсаргүй үүсгэх</button>
+
+      <label for="n">Хэмжээ (n × n) <span class="val" id="nVal"></span></label>
+      <input type="range" id="n" min="5" max="30" step="1" value="10">
+
+      <div id="kA">
+        <label for="width">Тавиурын өргөн (багана) <span class="val" id="widthVal"></span></label>
+        <input type="range" id="width" min="1" max="4" step="1" value="2">
+        <label for="length">Тавиурын урт (мөр) <span class="val" id="lengthVal"></span></label>
+        <input type="range" id="length" min="1" max="28" step="1" value="4">
+      </div>
+      <div id="kB" hidden>
+        <label for="corr">Коридорын өргөн <span class="val" id="corrVal"></span></label>
+        <input type="range" id="corr" min="1" max="4" step="1" value="2">
+      </div>
+      <div id="kC" hidden>
+        <label for="dens">Саадын нягт <span class="val" id="densVal"></span></label>
+        <input type="range" id="dens" min="0" max="0.4" step="0.05" value="0.25">
+        <label for="mseed">Зураглалын seed</label>
+        <input type="number" id="mseed" value="42" min="0" max="999999" step="1">
+      </div>
+    </div>
+
+    <details>
+      <summary>Зураглалын текст (maps/*.txt формат)</summary>
+      <pre id="mapText"></pre>
+    </details>
+
+    <div class="sec">Зорилго (G)</div>
+    <p class="hint" style="margin:0 0 8px">Зураг дээрх чөлөөт нүдэн дээр дарж G-г зөөнө.</p>
+    <div class="gline"><span>G = <b id="gText">—</b></span><button id="gReset" class="mini" hidden>Анхны G</button></div>
+
+    <div class="sec">Параметр</div>
     <label>p — сонгосон чиглэлд явах магадлал</label>
     <div class="seg" id="pseg"></div>
 
@@ -95,28 +176,41 @@
 
   <main>
     <h1>Агуулахын хүргэлтийн робот — A* ба Value Iteration</h1>
-    <div class="caption" id="caption">Ачаалж байна…</div>
+    <div class="chips" id="chips"></div>
 
     <div class="tabs">
       <button data-tab="a" class="on">A* хайлт (p=1)</button>
       <button data-tab="v">Value Iteration</button>
+      <button data-tab="e">Олон оролдлого (900)</button>
     </div>
 
     <div id="error" class="alert err" hidden></div>
 
     <section id="tab-a">
       <div class="row">
-        <div class="card">
-          <div class="stepbar">
-            <button id="runA" class="primary">▶ Ажиллуулах</button>
-            <label class="check" style="margin:0"><input type="checkbox" id="showExp" checked> Нээсэн оройг харуулах</label>
-            <span id="infoA" class="runinfo"></span>
+        <div>
+          <div class="card ctrl">
+            <div class="ctitle">УДИРДЛАГА</div>
+            <div class="stepbar">
+              <button id="runA" class="primary">▶ Ажиллуулах</button>
+              <button id="resetA">Эхлэл рүү</button>
+              <span class="spdlabel">Хурд</span>
+              <div class="seg spdseg">
+                <button class="spd" data-s="0">Удаан</button>
+                <button class="spd on" data-s="1">Дунд</button>
+                <button class="spd" data-s="2">Хурдан</button>
+              </div>
+              <span id="infoA" class="runinfo"></span>
+            </div>
+            <label class="check"><input type="checkbox" id="showExp" checked> Нээсэн оройг харуулах</label>
           </div>
-          <svg class="grid" id="gridA"></svg>
-          <div class="legend">
-            <span><i style="background:var(--path)"></i>A* зам</span>
-            <span><i style="background:var(--exp)"></i>нээсэн орой</span>
-            <span><i style="background:var(--wall)"></i>тавиур</span>
+          <div class="card">
+            <svg class="grid" id="gridA"></svg>
+            <div class="legend">
+              <span><i style="background:var(--path)"></i>A* зам</span>
+              <span><i style="background:var(--exp)"></i>нээсэн орой</span>
+              <span><i style="background:var(--wall)"></i>тавиур</span>
+            </div>
           </div>
         </div>
         <div>
@@ -133,19 +227,33 @@
 
     <section id="tab-v" hidden>
       <div class="row">
-        <div class="card">
-          <div id="noPathV" class="alert warn" hidden>Энэ зураглалд зорилго хүрэх боломжгүй.</div>
-          <div class="stepbar">
-            <button id="play" class="primary">▶ Ажиллуулах</button>
-            <input type="range" id="step" min="0" max="0" value="0">
-            <span id="stepVal" style="min-width:64px;text-align:right;font-variant-numeric:tabular-nums"></span>
+        <div>
+          <div class="card ctrl">
+            <div class="ctitle">УДИРДЛАГА</div>
+            <div class="stepbar">
+              <button id="play" class="primary">▶ Ажиллуулах</button>
+              <button id="resetV">Эхлэл рүү</button>
+              <span class="spdlabel">Хурд</span>
+              <div class="seg spdseg">
+                <button class="spd" data-s="0">Удаан</button>
+                <button class="spd on" data-s="1">Дунд</button>
+                <button class="spd" data-s="2">Хурдан</button>
+              </div>
+            </div>
           </div>
-          <svg class="grid" id="gridV"></svg>
-          <div class="legend">
-            <span><i style="background:linear-gradient(90deg,#ffffe5,#78c679,#004529)"></i>V (их нь ногоон)</span>
-            <span>↑↓←→ үйлдэл сонголт π(s)</span>
-            <span><i style="background:var(--trail)"></i>роботын явсан зам</span>
-            <span><i style="background:var(--robot);border-radius:50%"></i>робот</span>
+          <div class="card">
+            <div id="noPathV" class="alert warn" hidden>Энэ зураглалд зорилго хүрэх боломжгүй.</div>
+            <div class="stepbar">
+              <input type="range" id="step" min="0" max="0" value="0">
+              <span id="stepVal" style="min-width:64px;text-align:right;font-variant-numeric:tabular-nums"></span>
+            </div>
+            <svg class="grid" id="gridV"></svg>
+            <div class="legend">
+              <span><i style="background:linear-gradient(90deg,#ffffe5,#78c679,#004529)"></i>V (их нь ногоон)</span>
+              <span>↑↓←→ үйлдэл сонголт π(s)</span>
+              <span><i style="background:var(--trail)"></i>роботын явсан зам</span>
+              <span><i style="background:var(--robot);border-radius:50%"></i>робот</span>
+            </div>
           </div>
         </div>
         <div>
@@ -160,29 +268,112 @@
         </div>
       </div>
     </section>
+
+    <section id="tab-e" hidden>
+      <p class="note">p = 1 үед Value Iteration-ий бодлого A*-ийн хамгийн богино замыг дагана (өртөг нь A*-тай тэнцүү).
+        Сонгосон p-д оролдлого <b>i</b> бүр <b>seed + i</b> санамсаргүй тоог ашиглана.
+        Тооцоолоход хэдэн секунд зарцуулж болно — товчийг дарахад л ажиллана.</p>
+      <div class="card ctrl">
+        <div class="ctitle">ТОХИРГОО</div>
+        <div class="stepbar">
+          <label class="inl">Зураглал бүрт оролдлого <input type="number" id="epN" min="10" max="500" step="10" value="100"></label>
+          <label class="inl">Алхмын хязгаар <input type="number" id="epMax" min="50" max="1000" step="50" value="200"></label>
+        </div>
+        <div class="stepbar">
+          <label class="inl radios"><input type="radio" name="escope" value="this" checked> Энэ зураглал</label>
+          <label class="inl radios"><input type="radio" name="escope" value="all"> Бүх 9 зураглал</label>
+          <button id="epRun" class="primary">Тооцоолох</button>
+          <span id="epInfo" class="runinfo"></span>
+        </div>
+      </div>
+
+      <div id="epMetrics" class="metrics four" hidden>
+        <div class="metric"><div class="k">Амжилт</div><div class="v" id="mEpSucc">—</div><div class="s" id="mEpSuccSub"></div></div>
+        <div class="metric"><div class="k">A* (p=1) өртөг</div><div class="v" id="mEpAstar">—</div><div class="s" id="mEpAstarSub"></div></div>
+        <div class="metric"><div class="k">Дундаж алхам</div><div class="v" id="mEpSteps">—</div><div class="s" id="mEpStepsSub"></div></div>
+        <div class="metric"><div class="k">Дундаж шагнал</div><div class="v" id="mEpRet">—</div><div class="s" id="mEpRetSub"></div></div>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead><tr><th>зураглал</th><th>A* (p=1)</th><th>VI p=1</th><th>амжилт %</th><th>дундаж алхам</th><th>p90</th><th>дундаж/A*</th><th>дундаж шагнал</th></tr></thead>
+          <tbody id="epBody"><tr><td colspan="8">Тооцоолох товчийг дарна уу.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="epcap">Амжилттай оролдлогын алхмын тархалт зураглал бүрээр: хүрээ = хамгийн бага…хамгийн их,
+        хайрцаг = медиан…p90, хар шугам = медиан, <span style="color:#d7301f">◆</span> = A* өртөг.</div>
+      <div class="card">
+        <svg id="epChart" class="epchart" viewBox="0 0 640 300"></svg>
+      </div>
+    </section>
   </main>
 </div>
 
 <script>
-const MAPS = ["m05_a","m05_b","m05_c","m10_a","m10_b","m10_c","m20_a","m20_b","m20_c","no_path"];
+const BUILTIN = ["m05_a","m05_b","m05_c","m10_a","m10_b","m10_c","m15_a","m15_b","m15_c",
+                 "m20_a","m20_b","m20_c","m25_a","m25_b","m25_c","m30_a","m30_b","m30_c","no_path"];
 const PS = [1.0, 0.9, 0.8, 0.7];
+const SPEED = [3000, 1500, 600];                    // Удаан / Дунд / Хурдан (ms)
 const ARROW = {U: "↑", D: "↓", L: "←", R: "→"};
 const YLGN = ["#ffffe5","#f7fcb9","#d9f0a3","#addd8e","#78c679","#41ab5d","#238443","#006837","#004529"];
 const NS = "http://www.w3.org/2000/svg";
+const LAB = 0.8;                                    // зайны тэмдэг (нэгж) — багана/мөрийн дугаарт
 const $ = id => document.getElementById(id);
 
-const state = { map: "m05_a", p: 0.8, gamma: 0.95, seed: 42, tab: "a", data: null, timer: null, animA: null };
+const state = { source: "builtin", map: "m05_a", kind: "a", n: 10, width: 2, length: 4, corridor: 2,
+  density: 0.25, mapseed: 42, goal: null, p: 0.8, gamma: 0.95, seed: 42, tab: "a", speed: 1,
+  data: null, timer: null, animA: null, epScope: "this" };
 const cache = new Map();
+let dbTimer = null, reqSeq = 0, epSeq = 0;
 
 // ---------- controls ----------
-for (const m of MAPS) $("map").add(new Option(m, m));
-for (const p of PS) {
-  const b = document.createElement("button");
-  b.textContent = p.toFixed(1); b.dataset.p = p;
-  b.onclick = () => { state.p = p; syncControls(); load(); };
-  $("pseg").appendChild(b);
+function buildControls() {
+  const groups = new Map();
+  for (const m of BUILTIN) {
+    const g = m === "no_path" ? "Зам байхгүй" : `${+m.slice(1, 3)} × ${+m.slice(1, 3)}`;
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(m);
+  }
+  for (const [g, names] of groups) {
+    const og = document.createElement("optgroup"); og.label = g;
+    for (const m of names) og.appendChild(new Option(m, m));
+    $("map").appendChild(og);
+  }
+  for (const p of PS) {
+    const b = document.createElement("button");
+    b.textContent = p.toFixed(1); b.dataset.p = p;
+    b.onclick = () => { state.p = p; syncControls(); load(); };
+    $("pseg").appendChild(b);
+  }
 }
-$("map").onchange = e => { state.map = e.target.value; load(); };
+document.querySelectorAll("input[name=src]").forEach(r => r.onchange = () => {
+  state.source = r.value; state.goal = null; syncControls(); load();
+});
+document.querySelectorAll("input[name=kind]").forEach(r => r.onchange = () => {
+  state.kind = r.value; state.goal = null; syncControls(); load();
+});
+$("map").onchange = e => { state.map = e.target.value; state.goal = null; load(); };
+$("rnd").onclick = () => {
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  if (state.kind === "a") { state.n = R(7, 30); state.width = R(1, 4); state.length = R(2, state.n - 3); }
+  else if (state.kind === "b") { state.n = R(7, 30); state.corridor = R(1, 3); }
+  else state.mapseed = R(0, 999999);
+  state.goal = null; syncControls(); load();
+};
+$("n").oninput = e => {
+  state.n = +e.target.value; state.length = Math.max(1, Math.min(state.length, state.n - 2));
+  state.goal = null; syncControls(); scheduleLoad();
+};
+$("width").oninput = e => { state.width = +e.target.value; state.goal = null; syncControls(); scheduleLoad(); };
+$("length").oninput = e => { state.length = +e.target.value; state.goal = null; syncControls(); scheduleLoad(); };
+$("corr").oninput = e => { state.corridor = +e.target.value; state.goal = null; syncControls(); scheduleLoad(); };
+$("dens").oninput = e => { state.density = Math.round(+e.target.value * 100) / 100; state.goal = null; syncControls(); scheduleLoad(); };
+$("mseed").onchange = e => {
+  state.mapseed = Math.max(0, Math.min(999999, parseInt(e.target.value, 10) || 0));
+  state.goal = null; syncControls(); load();
+};
+$("gReset").onclick = () => { state.goal = null; load(); };
 $("gamma").oninput = e => { $("gammaVal").textContent = (+e.target.value).toFixed(2); };
 $("gamma").onchange = e => { state.gamma = +(+e.target.value).toFixed(2); load(); };
 $("seed").onchange = e => {
@@ -190,15 +381,66 @@ $("seed").onchange = e => {
   e.target.value = v; state.seed = v; load();
 };
 $("showExp").onchange = () => state.data && drawA(state.data);
+document.querySelectorAll(".spd").forEach(b => b.onclick = () => { state.speed = +b.dataset.s; syncSpeed(); });
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   state.tab = b.dataset.tab;
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   $("tab-a").hidden = state.tab !== "a";
   $("tab-v").hidden = state.tab !== "v";
+  $("tab-e").hidden = state.tab !== "e";
 });
+document.querySelectorAll("input[name=escope]").forEach(r => r.onchange = () => { state.epScope = r.value; });
+$("epRun").onclick = runEpisodes;
+
+function scheduleLoad() { clearTimeout(dbTimer); dbTimer = setTimeout(load, 250); }
+function syncSpeed() {
+  document.querySelectorAll(".spd").forEach(b => b.classList.toggle("on", +b.dataset.s === state.speed));
+}
+function syncControls() {
+  $("map").value = state.map;
+  document.querySelectorAll("input[name=src]").forEach(r => r.checked = r.value === state.source);
+  document.querySelectorAll("input[name=kind]").forEach(r => r.checked = r.value === state.kind);
+  $("builtBox").hidden = state.source !== "builtin";
+  $("genBox").hidden = state.source !== "gen";
+  $("kA").hidden = state.kind !== "a";
+  $("kB").hidden = state.kind !== "b";
+  $("kC").hidden = state.kind !== "c";
+  $("n").value = state.n; $("nVal").textContent = `${state.n} × ${state.n}`;
+  $("width").value = state.width; $("widthVal").textContent = state.width;
+  $("length").max = Math.max(1, state.n - 2);
+  $("length").value = state.length; $("lengthVal").textContent = state.length;
+  $("corr").value = state.corridor; $("corrVal").textContent = state.corridor;
+  $("dens").value = state.density; $("densVal").textContent = state.density.toFixed(2);
+  $("mseed").value = state.mapseed;
+  document.querySelectorAll("#pseg button").forEach(b => b.classList.toggle("on", +b.dataset.p === state.p));
+  $("gamma").value = state.gamma; $("gammaVal").textContent = state.gamma.toFixed(2);
+  $("seed").value = state.seed;
+  syncSpeed(); syncGoalUI();
+}
+function syncGoalUI() {
+  const g = state.data ? state.data.map.goal : null;
+  $("gText").textContent = g ? `(${g[0]}, ${g[1]})` : "—";
+  $("gReset").hidden = !state.goal;
+}
+
+// ---------- query params ----------
+function mapQuery() {
+  if (state.source === "builtin") return { source: "builtin", map: state.map };
+  const q = { source: "gen", kind: state.kind, n: state.n };
+  if (state.kind === "a") { q.width = state.width; q.length = state.length; }
+  else if (state.kind === "b") { q.corridor = state.corridor; }
+  else { q.density = state.density.toFixed(2); q.mapseed = state.mapseed; }
+  return q;
+}
+function solveQuery() {
+  const q = mapQuery();
+  q.p = state.p.toFixed(1); q.gamma = state.gamma.toFixed(2); q.seed = state.seed;
+  if (state.goal) q.goal = state.goal.join(",");
+  return q;
+}
+
 // ---------- animation ----------
-// Хугацаанд суурилсан анимаци: зураглал хэдий том ч ~1.5 с-д дуусна (кадр алгасна).
-const RUN_MS = { a: 1500, v: 1500 };
+// Хугацаанд суурилсан анимаци: зураглал хэдий том ч сонгосон хугацаанд дуусна (кадр алгасна).
 function animate(ms, onFrame, onDone) {
   stopPlay();
   const t0 = performance.now();
@@ -223,7 +465,7 @@ $("runA").onclick = () => {
   if (state.timer) { stopPlay(); drawA(d); $("infoA").textContent = ""; return; }
   const nE = d.astar.expanded_order.length, nP = d.astar.path ? d.astar.path.length : 0;
   const split = nP ? 0.65 : 1;                       // 65% нээх, 35% зам зурах
-  animate(RUN_MS.a, t => {
+  animate(SPEED[state.speed], t => {
     const e = Math.max(1, Math.ceil(Math.min(1, t / split) * nE));
     const p = t <= split ? 0 : Math.ceil((t - split) / (1 - split) * nP);
     state.animA = { e, p };
@@ -232,46 +474,58 @@ $("runA").onclick = () => {
     drawA(d);
   }, () => { stopPlay(); drawA(d); $("infoA").textContent = nP ? `өртөг ${d.astar.cost}, нээсэн ${nE}` : "зам олдсонгүй"; });
 };
+$("resetA").onclick = () => {
+  const d = state.data;
+  if (!d) return;
+  stopPlay();
+  state.animA = { e: 0, p: 0 };                      // зөвхөн S, G харагдана
+  drawA(d); $("infoA").textContent = "";
+};
 $("step").oninput = () => { stopPlay(); drawV(state.data); };
+$("resetV").onclick = () => {
+  if (!state.data) return;
+  stopPlay(); $("step").value = 0; drawV(state.data);
+};
 $("play").onclick = () => {
   if (state.timer) return stopPlay();
+  if (!state.data) return;
   const s = $("step"), max = +s.max;
   const from = +s.value >= max ? 0 : +s.value;
-  animate(RUN_MS.v * (max - from) / Math.max(1, max), t => {
+  const ms = Math.max(50, SPEED[state.speed] * (max - from) / Math.max(1, max));
+  animate(ms, t => {
     $("play").textContent = "⏸ Зогсоох";
     s.value = Math.round(from + t * (max - from)); drawV(state.data);
   }, stopPlay);
 };
-function syncControls() {
-  $("map").value = state.map;
-  document.querySelectorAll("#pseg button").forEach(b => b.classList.toggle("on", +b.dataset.p === state.p));
-  $("gamma").value = state.gamma; $("gammaVal").textContent = state.gamma.toFixed(2);
-  $("seed").value = state.seed;
-}
 
 // ---------- data ----------
 async function load() {
+  clearTimeout(dbTimer);
   stopPlay();
-  const qs = new URLSearchParams({ map: state.map, p: state.p, gamma: state.gamma, seed: state.seed });
-  const key = qs.toString();
-  document.querySelector("main").classList.add("loading");
+  const seq = ++reqSeq;
+  const key = new URLSearchParams(solveQuery()).toString();
+  const main = document.querySelector("main");
+  main.classList.add("loading");
   $("error").hidden = true;
   try {
-    let data = cache.get(key);
+    let data = cache.get("s|" + key);
     if (!data) {
       const res = await fetch("/api/solve?" + key);
-      const body = await res.json();
+      const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || res.statusText);
-      cache.set(key, body); data = body;
+      cache.set("s|" + key, body); data = body;
     }
-    if (key !== new URLSearchParams({ map: state.map, p: state.p, gamma: state.gamma, seed: state.seed }).toString()) return;
+    if (seq !== reqSeq) return null;                 // хуучин хүсэлт — үл тоомсорлох
     state.data = data;
     render(data, true);
+    return true;
   } catch (e) {
+    if (seq !== reqSeq) return null;
     $("error").textContent = "Алдаа: " + e.message;
     $("error").hidden = false;
+    return false;
   } finally {
-    document.querySelector("main").classList.remove("loading");
+    if (seq === reqSeq) main.classList.remove("loading");
   }
 }
 
@@ -293,14 +547,23 @@ function lerpColor(stops, t) {
   const b = stops[i + 1].match(/\w\w/g).map(h => parseInt(h, 16));
   return "rgb(" + a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",") + ")";
 }
+const scaleOf = m => (m.width > 15 || m.height > 15) ? 0.72 : 1;   // том зураглалд тэмдэг жижиглэнэ
 function baseGrid(svg, m, fillFor) {
   svg.innerHTML = "";
-  svg.setAttribute("viewBox", `-0.55 -0.55 ${m.width + 0.1} ${m.height + 0.1}`);
+  const sc = scaleOf(m), P = 0.05 + LAB;               // зүүн/дээд зай — дугаарт
+  svg.setAttribute("viewBox", `${-0.5 - P} ${-0.5 - P} ${m.width + P + 0.05} ${m.height + P + 0.05}`);
+  const sw = m.width > 15 || m.height > 15 ? 0.012 : 0.02;
   for (let y = 0; y < m.height; y++)
     for (let x = 0; x < m.width; x++)
       el("rect", { x: x - .5, y: y - .5, width: 1, height: 1,
                    fill: m.grid[y][x] === "#" ? "#5b4636" : fillFor(x, y),
-                   stroke: "#cfcfcf", "stroke-width": .02 }, svg);
+                   stroke: "#cfcfcf", "stroke-width": sw }, svg);
+  // багана (дээд) ба мөр (зүүн) дугаар; том зураглалд 5-н алхам
+  const fs = sc < 1 ? 0.24 : 0.32, every = m.width > 15 ? 5 : 1, everyR = m.height > 15 ? 5 : 1;
+  for (let x = 0; x < m.width; x++)
+    if (x % every === 0) text(svg, x, -0.5 - LAB / 2, String(x), { "font-size": fs, fill: "#6b6f76" });
+  for (let y = 0; y < m.height; y++)
+    if (y % everyR === 0) text(svg, -0.5 - LAB / 2, y, String(y), { "font-size": fs, fill: "#6b6f76" });
 }
 function polyline(svg, pts, color, w, opacity = 1) {
   if (!pts || pts.length < 2) return;
@@ -308,17 +571,66 @@ function polyline(svg, pts, color, w, opacity = 1) {
                    "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round",
                    opacity }, svg);
 }
-function badge(svg, [x, y], label, color) {
-  const r = .36;
-  el("rect", { x: x - r, y: y - r, width: 2 * r, height: 2 * r, rx: .1, fill: color }, svg);
-  text(svg, x, y + .02, label, { fill: "#fff", "font-size": .5, "font-weight": 700 });
+function badge(svg, [x, y], label, color, sc = 1) {
+  const r = .36 * sc;
+  el("rect", { x: x - r, y: y - r, width: 2 * r, height: 2 * r, rx: .1 * sc, fill: color }, svg);
+  text(svg, x, y + .02 * sc, label, { fill: "#fff", "font-size": .5 * sc, "font-weight": 700 });
+}
+function robot(svg, [x, y], sc) {
+  el("circle", { cx: x, cy: y, r: .28 * sc, fill: "#ff7f00", stroke: "#000", "stroke-width": .04 * sc }, svg);
+}
+
+// ---------- grid interaction (G-г зөөх) ----------
+function cellAt(svg, e) {
+  const d = state.data;
+  if (!d) return null;
+  const m = d.map, pt = svg.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const x = Math.round(p.x), y = Math.round(p.y);
+  if (x < 0 || y < 0 || x >= m.width || y >= m.height) return null;
+  return { x, y, wall: m.grid[y][x] === "#", start: x === m.start[0] && y === m.start[1] };
+}
+function unhover(svg) {
+  svg.style.cursor = "";
+  if (svg._hov && svg._hov.parentNode === svg) svg._hov.style.display = "none";
+}
+function bindGrid(svg) {
+  svg.addEventListener("mousemove", e => {
+    const c = cellAt(svg, e);
+    if (!c) return unhover(svg);
+    if (c.wall || c.start) { unhover(svg); svg.style.cursor = "not-allowed"; return; }
+    svg.style.cursor = "pointer";
+    let h = svg._hov;
+    if (!h || h.parentNode !== svg)
+      h = svg._hov = el("rect", { fill: "rgba(31,35,40,.16)", stroke: "#1f2328", "stroke-width": .04,
+                                  "pointer-events": "none" }, svg);
+    h.setAttribute("x", c.x - .5); h.setAttribute("y", c.y - .5);
+    h.setAttribute("width", 1); h.setAttribute("height", 1);
+    h.style.display = "";
+  });
+  svg.addEventListener("mouseleave", () => unhover(svg));
+  svg.addEventListener("click", async e => {
+    if (e.button !== 0) return;
+    const c = cellAt(svg, e);
+    if (!c || c.wall || c.start) return;
+    const prev = state.goal;
+    state.goal = [c.x, c.y];
+    const ok = await load();
+    if (ok === false) { state.goal = prev; syncGoalUI(); }   // алдаа — G-г буцаана
+  });
 }
 
 // ---------- render ----------
 function render(d, fresh) {
   const m = d.map;
-  $("caption").textContent = `${m.name}: ${m.width}×${m.height}, чөлөөт нүд ${m.free_cells}, ` +
-    `S=(${m.start}), G=(${m.goal})`;
+  $("chips").innerHTML =
+    `<span class="chip">Зураглал <b>${m.name}</b></span>` +
+    `<span class="chip">Хэмжээ <b>${m.width}×${m.height}</b></span>` +
+    `<span class="chip">Чөлөөт нүд <b>${m.free_cells}</b></span>` +
+    `<span class="chip s">Эхлэл S <b>(${m.start[0]}, ${m.start[1]})</b></span>` +
+    `<span class="chip g">Зорилго G <b>(${m.goal[0]}, ${m.goal[1]})</b></span>`;
+  $("mapText").textContent = m.text || "—";
   if (fresh) $("infoA").textContent = "";
   if (fresh) { $("step").max = d.episode.trail.length - 1; $("step").value = d.episode.trail.length - 1; }
   drawA(d); drawV(d); drawConv(d.vi.deltas);
@@ -335,34 +647,36 @@ function render(d, fresh) {
   $("epNote").innerHTML = ep.skipped ? "Оролдлого алгасав: G хүрэх боломжгүй." : `Оролдлого (seed ${ep.seed}): <b>${ep.success ? "амжилттай" : "бүтэлгүй"}</b>, ` +
     `${ep.steps} алхам, нийт шагнал ${ep.return.toFixed(0)}` +
     (ep.success ? "" : " — 200 алхамд G-д хүрээгүй.");
+  syncGoalUI();
 }
 
 function drawA(d) {
-  const m = d.map, svg = $("gridA");
+  const m = d.map, svg = $("gridA"), sc = scaleOf(m);
   const an = state.animA;                            // null = бүтэн үр дүн
   const order = an ? d.astar.expanded_order.slice(0, an.e) : d.astar.expanded_order;
   const exp = new Set(an || $("showExp").checked ? order.map(s => s.join(",")) : []);
   baseGrid(svg, m, (x, y) => exp.has(x + "," + y) ? "#c9dfee" : "#f7f5ef");
   const path = an ? (d.astar.path || []).slice(0, an.p) : d.astar.path;
-  polyline(svg, path, "#d7301f", Math.max(.08, .16 - m.width / 250));
-  badge(svg, m.start, "S", "#2171b5"); badge(svg, m.goal, "G", "#238b45");
+  polyline(svg, path, "#d7301f", Math.max(.08, .16 * sc - m.width / 250));
+  badge(svg, m.start, "S", "#2171b5", sc); badge(svg, m.goal, "G", "#238b45", sc);
   if (an) {                                          // робот одоо байгаа нүд
     const r = an.p ? path[path.length - 1] : order[order.length - 1];
-    if (r) el("circle", { cx: r[0], cy: r[1], r: .28, fill: "#ff7f00", stroke: "#000", "stroke-width": .04 }, svg);
+    if (r) robot(svg, r, sc);
   }
 }
 
 function drawV(d) {
   if (!d) return;
-  const m = d.map, svg = $("gridV");
+  const m = d.map, svg = $("gridV"), sc = scaleOf(m);
   const V = new Map(d.vi.V.map(([x, y, v]) => [x + "," + y, v]));
   const vals = [...V.values()], lo = Math.min(...vals), hi = Math.max(...vals);
   const norm = v => hi > lo ? (v - lo) / (hi - lo) : 0;
   baseGrid(svg, m, (x, y) => lerpColor(YLGN, norm(V.get(x + "," + y))));
+  const afs = m.width <= 10 ? .42 : m.width <= 15 ? .4 : .32;
   for (const [x, y, a] of d.vi.policy) {
     const dark = norm(V.get(x + "," + y)) > .6;
     text(svg, x, m.width <= 10 ? y - .08 : y, ARROW[a],
-         { "font-size": m.width <= 10 ? .42 : .55, fill: dark ? "#fff" : "#08306b" });
+         { "font-size": afs, fill: dark ? "#fff" : "#08306b" });
   }
   if (m.width <= 10)
     for (const [x, y, v] of d.vi.V) {
@@ -370,10 +684,10 @@ function drawV(d) {
       text(svg, x, y + .3, v.toFixed(1), { "font-size": .2, fill: norm(v) > .6 ? "#fff" : "#333" });
     }
   const k = +$("step").value, trail = d.episode.trail;
-  polyline(svg, trail.slice(0, k + 1), "#6a51a3", .07, .85);
-  badge(svg, m.start, "S", "#2171b5"); badge(svg, m.goal, "G", "#238b45");
+  polyline(svg, trail.slice(0, k + 1), "#6a51a3", m.width > 15 ? .05 : .07, .85);
+  badge(svg, m.start, "S", "#2171b5", sc); badge(svg, m.goal, "G", "#238b45", sc);
   const r = trail[k];
-  el("circle", { cx: r[0], cy: r[1], r: .28, fill: "#ff7f00", stroke: "#000", "stroke-width": .04 }, svg);
+  robot(svg, r, sc);
   $("stepVal").textContent = `${k} / ${trail.length - 1}`;
 }
 
@@ -401,6 +715,125 @@ function drawConv(deltas) {
 }
 function sup(n) { return String(n).split("").map(c => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]).join(""); }
 
+// ---------- олон оролдлого (900) ----------
+const dash = v => (typeof v === "number" && Number.isFinite(v)) ? v : "—";
+const fx = (v, d) => (typeof v === "number" && Number.isFinite(v)) ? v.toFixed(d) : "—";
+function successPct(s, rows) {
+  const rr = rows.filter(r => r.map === s.map);
+  if (rr.length) return 100 * rr.filter(r => r.success).length / rr.length;
+  if (typeof s.success_rate !== "number") return null;
+  return s.success_rate <= 1 ? s.success_rate * 100 : s.success_rate;
+}
+function quant(sorted, q) {
+  if (!sorted.length) return null;
+  const pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+async function runEpisodes() {
+  const seq = ++epSeq;
+  const scope = state.epScope;
+  const q = scope === "all" ? {} : mapQuery();
+  q.scope = scope;
+  q.p = state.p.toFixed(1); q.gamma = state.gamma.toFixed(2); q.seed = state.seed;
+  if (scope === "this" && state.goal) q.goal = state.goal.join(",");
+  let eps = Math.round((+$("epN").value || 100) / 10) * 10;
+  let mx = Math.round((+$("epMax").value || 200) / 50) * 50;
+  eps = Math.max(10, Math.min(500, eps)); mx = Math.max(50, Math.min(1000, mx));
+  $("epN").value = eps; $("epMax").value = mx;
+  q.episodes = eps; q.max_steps = mx;
+  const key = "e|" + new URLSearchParams(q).toString();
+  const btn = $("epRun");
+  btn.disabled = true; btn.textContent = "Тооцоолж байна…";
+  $("epInfo").textContent = "";
+  $("error").hidden = true;
+  try {
+    let body = cache.get(key);
+    if (!body) {
+      const res = await fetch("/api/episodes?" + new URLSearchParams(q).toString());
+      body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || res.statusText);
+      cache.set(key, body);
+    }
+    if (seq !== epSeq) return;
+    renderEpisodes(body);
+  } catch (e) {
+    if (seq !== epSeq) return;
+    $("error").textContent = "Алдаа: " + e.message;
+    $("error").hidden = false;
+  } finally {
+    if (seq === epSeq) { btn.disabled = false; btn.textContent = "Тооцоолох"; }
+  }
+}
+function renderEpisodes(b) {
+  const sums = b.summaries || [], rows = b.rows || [];
+  const isThis = b.scope === "this" && sums.length > 0;
+  $("epMetrics").hidden = !isThis;
+  $("epInfo").textContent = `${rows.length} оролдлого`;
+  if (isThis) {
+    const s = sums[0], pc = successPct(s, rows);
+    $("mEpSucc").textContent = pc === null ? "—" : fx(pc, 1) + "%";
+    $("mEpSuccSub").textContent = `${dash(s.timeouts)} хязгаарт хүрсэн`;
+    $("mEpAstar").textContent = dash(s.astar_cost);
+    $("mEpAstarSub").textContent = `VI p=1: ${dash(s.vi_p1_steps)}`;
+    $("mEpSteps").textContent = fx(s.mean_steps, 1);
+    $("mEpStepsSub").textContent = `медиан ${fx(s.median_steps, 1)} · p90 ${dash(s.p90_steps)}`;
+    $("mEpRet").textContent = fx(s.mean_return, 1);
+    $("mEpRetSub").textContent = `std ${fx(s.std_return, 1)}`;
+  }
+  $("epBody").innerHTML = sums.length ? sums.map(s => {
+    const pc = successPct(s, rows);
+    return `<tr><td>${s.map}</td><td class="n">${dash(s.astar_cost)}</td><td class="n">${dash(s.vi_p1_steps)}</td>` +
+      `<td class="n">${pc === null ? "—" : fx(pc, 1)}</td><td class="n">${fx(s.mean_steps, 1)}</td>` +
+      `<td class="n">${dash(s.p90_steps)}</td><td class="n">${fx(s.steps_over_astar, 2)}</td>` +
+      `<td class="n">${fx(s.mean_return, 1)}</td></tr>`;
+  }).join("") : `<tr><td colspan="8">Өгөгдөл алга.</td></tr>`;
+  drawEpChart(sums, rows);
+}
+function drawEpChart(sums, rows) {
+  const svg = $("epChart"); svg.innerHTML = "";
+  const W = 640, L = 52, R = 628, T = 14, B = 262;
+  const groups = sums.map(s => {
+    const st = rows.filter(r => r.map === s.map && r.success && typeof r.steps === "number")
+                   .map(r => r.steps).sort((a, b) => a - b);
+    return { name: s.map, st, astar: s.astar_cost, lo: st[0], hi: st[st.length - 1],
+             med: quant(st, .5), p90: quant(st, .9) };
+  });
+  const vals = groups.flatMap(g => [g.hi, g.astar]).filter(v => typeof v === "number");
+  const top = Math.max(5, Math.ceil(Math.max(1, ...vals) * 1.1));
+  const sy = v => B - (v / top) * (B - T);
+  for (let i = 0; i <= 5; i++) {
+    const v = top * i / 5, y = sy(v);
+    el("line", { x1: L, x2: R, y1: y, y2: y, stroke: "#eee" }, svg);
+    text(svg, L - 6, y, String(Math.round(v)), { "text-anchor": "end", "font-size": 11, fill: "#666" });
+  }
+  el("line", { x1: L, x2: L, y1: T, y2: B, stroke: "#999" }, svg);
+  el("line", { x1: L, x2: R, y1: B, y2: B, stroke: "#999" }, svg);
+  el("text", { x: 14, y: (T + B) / 2, "text-anchor": "middle", "font-size": 11, fill: "#666",
+               transform: `rotate(-90 14 ${(T + B) / 2})` }, svg).textContent = "алхам";
+  const band = (R - L) / Math.max(1, groups.length);
+  groups.forEach((g, i) => {
+    const cx = L + band * (i + .5), bw = Math.min(40, band * .4);
+    text(svg, cx, B + 14, g.name, { "font-size": 11, fill: "#333" });
+    if (!g.st.length) { text(svg, cx, B - 12, "—", { "font-size": 12, fill: "#999" }); }
+    else {
+      el("line", { x1: cx, x2: cx, y1: sy(g.lo), y2: sy(g.hi), stroke: "#777", "stroke-width": 1.5 }, svg);
+      el("line", { x1: cx - bw / 4, x2: cx + bw / 4, y1: sy(g.lo), y2: sy(g.lo), stroke: "#777", "stroke-width": 1.5 }, svg);
+      el("line", { x1: cx - bw / 4, x2: cx + bw / 4, y1: sy(g.hi), y2: sy(g.hi), stroke: "#777", "stroke-width": 1.5 }, svg);
+      el("rect", { x: cx - bw / 2, y: sy(g.p90), width: bw, height: Math.max(1, sy(g.med) - sy(g.p90)),
+                   fill: "#9ecae1", stroke: "#2171b5", "stroke-width": 1 }, svg);
+      el("line", { x1: cx - bw / 2, x2: cx + bw / 2, y1: sy(g.med), y2: sy(g.med), stroke: "#08306b", "stroke-width": 2 }, svg);
+    }
+    if (typeof g.astar === "number") {
+      const y = sy(g.astar), r = 6;
+      el("polygon", { points: `${cx},${y - r} ${cx + r},${y} ${cx},${y + r} ${cx - r},${y}`,
+                      fill: "#d7301f", stroke: "#fff", "stroke-width": 1 }, svg);
+    }
+  });
+}
+
+// ---------- init ----------
+buildControls();
+bindGrid($("gridA")); bindGrid($("gridV"));
 syncControls();
 load();
 </script>

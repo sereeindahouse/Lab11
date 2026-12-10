@@ -154,7 +154,9 @@ def solve(env: GridWorld, p: float, gamma: float, seed: int) -> dict:
         # G хүрэх боломжгүй: 200 алхмын дэмий оролдлого явуулахгүй
         ep = {"success": False, "steps": 0, "return": 0.0, "trail": [env.start]}
     else:
-        ep = run_episode(env, r.policy, p, random.Random(seed))
+        # Урт замтай (25/30) зураглалд 200 алхам хүрэлцэхгүй: A*-ийн уртын 3 дахин, хамгийн багадаа 200
+        max_steps = max(200, 3 * int(a.cost))
+        ep = run_episode(env, r.policy, p, random.Random(seed), max_steps=max_steps)
     return {
         "map": {"name": env.name, "width": env.width, "height": env.height,
                 "grid": env.grid, "text": "\n".join(env.grid),
@@ -169,7 +171,8 @@ def solve(env: GridWorld, p: float, gamma: float, seed: int) -> dict:
                "policy": [[x, y, act] for (x, y), act in r.policy.items()]},
         "episode": {"seed": seed, "success": ep["success"], "steps": ep["steps"],
                     "return": ep["return"], "trail": ep["trail"],
-                    "skipped": a.path is None},
+                    "skipped": a.path is None,
+                    "max_steps": 0 if a.path is None else max(200, 3 * int(a.cost))},
     }
 
 

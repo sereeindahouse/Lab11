@@ -775,7 +775,12 @@ function render(d, fresh) {
   const ep = d.episode;
   $("epNote").innerHTML = ep.skipped ? "Оролдлого алгасав: G хүрэх боломжгүй." : `Оролдлого (seed ${ep.seed}): <b>${ep.success ? "амжилттай" : "бүтэлгүй"}</b>, ` +
     `${ep.steps} алхам, нийт шагнал ${ep.return.toFixed(0)}` +
-    (ep.success ? "" : " — 200 алхамд G-д хүрээгүй.");
+    (ep.success ? "" : ` — ${ep.max_steps || 200} алхамд G-д хүрээгүй.`) +
+    // γ бага, зам урт үед G-ийн +50 шагнал эхлэл хүртэл "сонсогдохгүй" (≈ 50·γ^зай → 0), бодлого төөрнө
+    (d.astar.cost && 50 * Math.pow(d.vi.gamma, d.astar.cost) < 0.01
+      ? `<br>⚠ γ = ${d.vi.gamma} бол ${d.astar.cost} алхмын цаадах G-ийн шагнал эхлэл хүртэл бараг 0 болж
+         арилна (50·γ<sup>${d.astar.cost}</sup> ≈ ${(50 * Math.pow(d.vi.gamma, d.astar.cost)).toExponential(0)}),
+         тиймээс бодлого замаа олохгүй байж болно. <b>γ-г 0.99 болгож</b> үзээрэй.` : "");
   syncGoalUI();
 }
 

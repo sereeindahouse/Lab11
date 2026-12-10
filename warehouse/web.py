@@ -50,7 +50,11 @@ def _plan(name: str, p: float, gamma: float):
 def solve(name: str, p: float, gamma: float, seed: int) -> dict:
     """Шалгагдсан параметрээр үр дүнг вэбт зориулсан JSON-д тохирох dict болгон буцаана."""
     env, a, b, r = _plan(name, p, gamma)
-    ep = run_episode(env, r.policy, p, random.Random(seed))
+    if a.path is None:
+        # G хүрэх боломжгүй: 200 алхмын дэмий оролдлого явуулахгүй
+        ep = {"success": False, "steps": 0, "return": 0.0, "trail": [env.start]}
+    else:
+        ep = run_episode(env, r.policy, p, random.Random(seed))
     return {
         "map": {"name": env.name, "width": env.width, "height": env.height,
                 "grid": env.grid, "start": env.start, "goal": env.goal,
@@ -63,5 +67,6 @@ def solve(name: str, p: float, gamma: float, seed: int) -> dict:
                "V": [[x, y, v] for (x, y), v in r.V.items()],
                "policy": [[x, y, act] for (x, y), act in r.policy.items()]},
         "episode": {"seed": seed, "success": ep["success"], "steps": ep["steps"],
-                    "return": ep["return"], "trail": ep["trail"]},
+                    "return": ep["return"], "trail": ep["trail"],
+                    "skipped": a.path is None},
     }

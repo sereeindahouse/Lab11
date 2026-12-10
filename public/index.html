@@ -292,7 +292,7 @@ function render(d, fresh) {
   $("mV").textContent = d.vi.V_start.toFixed(3);
   $("mMs").textContent = d.vi.plan_ms.toFixed(1);
   const ep = d.episode;
-  $("epNote").innerHTML = `Оролдлого (seed ${ep.seed}): <b>${ep.success ? "амжилттай" : "бүтэлгүй"}</b>, ` +
+  $("epNote").innerHTML = ep.skipped ? "Оролдлого алгасав: G хүрэх боломжгүй." : `Оролдлого (seed ${ep.seed}): <b>${ep.success ? "амжилттай" : "бүтэлгүй"}</b>, ` +
     `${ep.steps} алхам, нийт шагнал ${ep.return.toFixed(0)}` +
     (ep.success ? "" : " — 200 алхамд G-д хүрээгүй.");
 }

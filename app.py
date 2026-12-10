@@ -276,9 +276,9 @@ with tab_a:
     with c2:
         with st.container(border=True):
             panel_header("Удирдлага")
-            b1, b2 = st.columns(2)
-            go = b1.button("A* ажиллуулах", type="primary", key="go_a")
-            if b2.button("Эхлэл рүү", key="reset_a"):
+            # Багана хоёр болгоход товчны нэр тасардаг тул доош нь давхарлана
+            go = st.button("A* ажиллуулах", type="primary", key="go_a")
+            if st.button("Эхлэл рүү", key="reset_a"):
                 st.session_state.pop("ran_a", None)
             speed_a = st.select_slider("Хурд", list(SPEED), "Дунд", key="speed_a")
         info_a = st.empty()
@@ -333,9 +333,8 @@ with tab_v:
     with c2:
         with st.container(border=True):
             panel_header("Удирдлага")
-            b1, b2 = st.columns(2)
-            go_v = b1.button("VI ажиллуулах", type="primary", key="go_v")
-            if b2.button("Эхлэл рүү", key="reset_v"):
+            go_v = st.button("VI ажиллуулах", type="primary", key="go_v")
+            if st.button("Эхлэл рүү", key="reset_v"):
                 st.session_state.pop("ran_v", None)
             speed_v = st.select_slider("Хурд", list(SPEED), "Дунд", key="speed_v")
         info_v = st.empty()

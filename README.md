@@ -25,6 +25,7 @@ python scripts/run_xiv.py        # VI / A* дахин төлөвлөх / A* со
 python -m warehouse.cli --map m10_b --algo astar          # командын мөрийн хувилбар
 python -m warehouse.cli --map m05_a --algo vi --p 0.8 --episode
 python -m streamlit run app.py   # демо (хөтөч дээр http://localhost:8501)
+python scripts/serve_web.py      # вэб хувилбар (public/ + /api/solve) Vercel-гүйгээр: http://127.0.0.1:8000
 ```
 
 > **Windows тэмдэглэл.** `streamlit.exe`, `jupyter.exe` зэрэг файлыг Smart App Control хаавал
@@ -56,7 +57,9 @@ python -m streamlit run app.py   # демо (хөтөч дээр http://localhos
 * p=1: 100% сонгосон чиглэл. p=0.8: 80% сонгосон, хоёр хажуу тус бүр 10%.
 * Шагнал: G-д орох +50, бусад алхам −1; G-д хүрмэгц дуусна. γ = 0.95, θ = 10⁻⁶.
 * p нь [0, 1] завсраас гадуур бол `ValueError`. Q тэнцүү (10⁻⁹ дотор) бол U, D, L, R дарааллаар сонгоно.
-* Туршилтууд seed = 42 тул дахин ажиллуулахад яг ижил CSV гарна.
+* Туршилтууд seed = 42 тул дахин ажиллуулахад яг ижил CSV гарна. Хугацааны багана (мс, speedup)
+  компьютер, ажиллуулалт бүрт өөр байдаг тул тусад нь `*_timing.csv` файлд бичигдэнэ
+  (`astar_results_timing.csv`, `vi_results_timing.csv`, `xiv_p1_compare_timing.csv`, мөн `xiv_p1_time.png`).
 * Зураглалын тэмдэгт: `.` чөлөөт, `#` тавиур, `S` эхлэл, `G` хүргэлтийн цэг.
   `a` — тавиурын эгнээ, `b` — могой хэлбэрийн (тойрох) тавиур, `c` — seed=42 санамсаргүй 25% саад.
 

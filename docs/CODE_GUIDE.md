@@ -164,8 +164,11 @@ cache lifetime.
 
 `vercel.json` includes `warehouse/` and `maps/` in the Python function and sets
 its maximum duration to 30 seconds. The browser page requires `/api/solve`;
-opening `public/index.html` alone does not run the backend. Use the Streamlit
-command above for the local demo.
+opening `public/index.html` alone does not run the backend. To run the web
+version locally without Vercel, use `python scripts/serve_web.py` (serves
+`public/` and routes `/api/solve` to the same handler; default
+http://127.0.0.1:8000, `--port` to change). On the `no_path` map the API skips
+the episode and returns `"skipped": true` with a one-cell trail.
 
 ## Experiments and verification
 
@@ -181,8 +184,10 @@ python scripts/run_episodes.py
 the median of 30 runs. `run_vi.py` evaluates the nine maps at `p=1` and `p=0.8`,
 uses the median of five planning runs, and writes `vi_results.csv`,
 `vi_convergence.csv`, `vi_convergence.png`, and `vi_policy_p08.png` under
-`results/`. Re-running experiments replaces these outputs and can change the
-timing measurements. The VI script measures planning. `run_episodes.py` runs 100 episodes per
+`results/`. Timing columns are written to separate files
+(`astar_results_timing.csv`, `vi_results_timing.csv`,
+`xiv_p1_compare_timing.csv`) so the main CSVs are byte-identical on every
+re-run; only the `*_timing.csv` files and `xiv_p1_time.png` change. The VI script measures planning. `run_episodes.py` runs 100 episodes per
 map (900 total) at `p=0.8`, seed `42 + i` for episode `i`, with a 200-step
 limit, and writes `episodes_p08.csv`, `episodes_summary.csv`, and
 `episodes_p08.png`; `--max-steps` and `--episodes` change those settings.

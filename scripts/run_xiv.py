@@ -2,7 +2,8 @@
 
 Гаралт: results/xiv_episodes.csv        — эпизод бүрийн мөр (9 × 100 × 3)
         results/xiv_summary.csv        — зураглал бүрийн хураангуй
-        results/xiv_p1_compare.csv     — p=1 үеийн A* ба VI-ийн хугацаа
+        results/xiv_p1_compare.csv     — p=1 үеийн A* ба VI-ийн өргөтгөл, алхам
+        results/xiv_p1_compare_timing.csv — p=1 үеийн хугацаа (мс, ажиллуулах бүрт өөр)
         results/xiv_vi_variants.csv    — VI-ийн хувилбарууд
         results/xiv_success.png        — амжилтын хувь (бүлэглэсэн багана)
         results/xiv_v_theory_vs_empirical.png — V(S) онол ба туршилт
@@ -10,7 +11,6 @@
 """
 from __future__ import annotations
 
-import csv
 import sys
 from pathlib import Path
 
@@ -21,16 +21,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from warehouse.experiment import compare_p1, run_xiv, summarize, vi_variants  # noqa: E402
 from warehouse.maps import MAIN_MAPS  # noqa: E402
+from warehouse.results_io import write_csv, write_split  # noqa: E402
 
 OUT = ROOT / "results"
-
-
-def write_csv(path: Path, rows: list[dict]) -> None:
-    """Dict жагсаалтыг utf-8 CSV-д бичнэ."""
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
-        w.writeheader()
-        w.writerows(rows)
 
 
 def plot_success(rows: list[dict], names: list[str]) -> None:
@@ -109,7 +102,7 @@ def main() -> None:
     write_csv(OUT / "xiv_summary.csv", summary)
 
     p1 = compare_p1(MAIN_MAPS)
-    write_csv(OUT / "xiv_p1_compare.csv", p1)
+    write_split(OUT / "xiv_p1_compare.csv", p1)
 
     variants = vi_variants(MAIN_MAPS)
     write_csv(OUT / "xiv_vi_variants.csv", variants)

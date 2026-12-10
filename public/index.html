@@ -93,7 +93,15 @@
   .inl input[type=number] { width: 96px; }
   .inl.radios { gap: 12px; color: var(--ink); }
   .inl.radios input { margin: 0 4px 0 0; accent-color: var(--accent); }
-  .loading { opacity: .45; transition: opacity .15s; pointer-events: none; }
+  /* Ачаалж байх үед хуудсыг бүхэлд нь бүдгэрүүлэхгүй: зөвхөн хуучирсан VI хэсэг бүдгэрнэ */
+  .pending #gridV, .pending #tab-v .metrics, .pending #epNote, .pending #conv
+    { opacity: .4; transition: opacity .15s; }
+  .busy { position: fixed; top: 14px; right: 18px; z-index: 5; background: #1f2328; color: #fff;
+          font-size: 13px; padding: 6px 12px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .busy::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px;
+          border: 2px solid #fff; border-right-color: transparent; border-radius: 50%;
+          vertical-align: -1px; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .chart-title { font-size: 13px; color: var(--muted); margin: 16px 0 4px; }
   .epcap { font-size: 13px; color: var(--muted); margin: 14px 0 8px; }
   svg.epchart { width: 100%; max-width: 760px; display: block; }
@@ -177,6 +185,7 @@
   <main>
     <h1>Агуулахын хүргэлтийн робот — A* ба Value Iteration</h1>
     <div class="chips" id="chips"></div>
+    <div id="busy" class="busy" hidden>Value Iteration тооцоолж байна…</div>
 
     <div class="tabs">
       <button data-tab="a" class="on">A* хайлт (p=1)</button>
@@ -325,7 +334,7 @@ const state = { source: "builtin", map: "m05_a", kind: "a", n: 10, width: 2, len
   density: 0.25, mapseed: 42, goal: null, p: 0.8, gamma: 0.95, seed: 42, tab: "a", speed: 1,
   data: null, timer: null, animA: null, epScope: "this" };
 const cache = new Map();
-let dbTimer = null, reqSeq = 0, epSeq = 0;
+let dbTimer = null, reqSeq = 0, epSeq = 0, loadCtl = null;
 
 // ---------- controls ----------
 function buildControls() {
@@ -418,7 +427,7 @@ function syncControls() {
   syncSpeed(); syncGoalUI();
 }
 function syncGoalUI() {
-  const g = state.data ? state.data.map.goal : null;
+  const g = state.goal || (state.data ? state.data.map.goal : null);
   $("gText").textContent = g ? `(${g[0]}, ${g[1]})` : "—";
   $("gReset").hidden = !state.goal;
 }
@@ -505,12 +514,14 @@ async function load() {
   const seq = ++reqSeq;
   const key = new URLSearchParams(solveQuery()).toString();
   const main = document.querySelector("main");
-  main.classList.add("loading");
+  if (loadCtl) loadCtl.abort();                      // өмнөх (хуучирсан) хүсэлтийг цуцална
+  loadCtl = new AbortController();
   $("error").hidden = true;
   try {
     let data = cache.get("s|" + key);
     if (!data) {
-      const res = await fetch("/api/solve?" + key);
+      main.classList.add("pending"); $("busy").hidden = false;
+      const res = await fetch("/api/solve?" + key, { signal: loadCtl.signal });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || res.statusText);
       cache.set("s|" + key, body); data = body;
@@ -525,7 +536,7 @@ async function load() {
     $("error").hidden = false;
     return false;
   } finally {
-    if (seq === reqSeq) main.classList.remove("loading");
+    if (seq === reqSeq) { main.classList.remove("pending"); $("busy").hidden = true; }
   }
 }
 
@@ -616,9 +627,82 @@ function bindGrid(svg) {
     if (!c || c.wall || c.start) return;
     const prev = state.goal;
     state.goal = [c.x, c.y];
+    previewGoal(c.x, c.y);                           // G ба A* зам шууд шинэчлэгдэнэ
     const ok = await load();
-    if (ok === false) { state.goal = prev; syncGoalUI(); }   // алдаа — G-г буцаана
+    if (ok === false) { state.goal = prev; render(state.data, false); }   // алдаа — G-г буцаана
   });
+}
+
+// ---------- instant goal preview ----------
+// warehouse/astar.py-тэй яг ижил A*: түлхүүр (f, h, дараалал), хөрш U, D, L, R дарааллаар.
+function astarLocal(m, goal) {
+  const free = (x, y) => x >= 0 && y >= 0 && x < m.width && y < m.height && m.grid[y][x] !== "#";
+  const h = (x, y) => Math.abs(x - goal[0]) + Math.abs(y - goal[1]);
+  const less = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  const heap = [], push = it => {
+    heap.push(it);
+    for (let i = heap.length - 1; i > 0;) {
+      const p = (i - 1) >> 1;
+      if (less(heap[i], heap[p]) >= 0) break;
+      [heap[i], heap[p]] = [heap[p], heap[i]]; i = p;
+    }
+  }, pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0;;) {
+        const l = 2 * i + 1, r = l + 1; let k = i;
+        if (l < heap.length && less(heap[l], heap[k]) < 0) k = l;
+        if (r < heap.length && less(heap[r], heap[k]) < 0) k = r;
+        if (k === i) break;
+        [heap[i], heap[k]] = [heap[k], heap[i]]; i = k;
+      }
+    }
+    return top;
+  };
+  let tie = 0;
+  const [sx, sy] = m.start, key = (x, y) => x + "," + y;
+  const gBest = new Map([[key(sx, sy), 0]]), parent = new Map([[key(sx, sy), null]]);
+  const closed = new Set(), order = [];
+  push([h(sx, sy), h(sx, sy), tie++, 0, sx, sy]);
+  while (heap.length) {
+    const [, , , g, x, y] = pop(), k = key(x, y);
+    if (closed.has(k)) continue;
+    closed.add(k); order.push([x, y]);
+    if (x === goal[0] && y === goal[1]) {
+      const path = [[x, y]];
+      for (let p = parent.get(k); p; p = parent.get(key(...p))) path.push(p);
+      return { path: path.reverse(), cost: g, expanded: order.length, expanded_order: order };
+    }
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+      const nx = x + dx, ny = y + dy, nk = key(nx, ny), ng = g + 1;
+      if (!free(nx, ny) || closed.has(nk) || ng >= (gBest.has(nk) ? gBest.get(nk) : Infinity)) continue;
+      gBest.set(nk, ng); parent.set(nk, [x, y]);
+      push([ng + h(nx, ny), h(nx, ny), tie++, ng, nx, ny]);
+    }
+  }
+  return { path: null, cost: null, expanded: order.length, expanded_order: order };
+}
+
+function previewGoal(gx, gy) {
+  const d = state.data;
+  if (!d) return;
+  stopPlay();
+  const m = d.map;
+  const grid = m.grid.map(r => r.replace("G", "."));
+  grid[gy] = grid[gy].slice(0, gx) + "G" + grid[gy].slice(gx + 1);
+  const pm = Object.assign({}, m, { grid, goal: [gx, gy] });
+  const a = astarLocal(pm, [gx, gy]);
+  // A* хэсэг шууд, VI хэсэг серверийн хариу иртэл хуучин утгаараа (бүдэг) үлдэнэ
+  drawA({ map: pm, astar: a });
+  $("cmpBody").innerHTML =
+    `<tr><td>замын өртөг</td><td class="n">${a.cost ?? "—"}</td><td class="n">…</td></tr>` +
+    `<tr><td>нээсэн орой</td><td class="n">${a.expanded}</td><td class="n">…</td></tr>` +
+    `<tr><td>хугацаа (мс)</td><td class="n">…</td><td class="n">…</td></tr>`;
+  $("noPathA").hidden = a.path !== null;
+  const chipG = document.querySelector("#chips .chip.g b");
+  if (chipG) chipG.textContent = `(${gx}, ${gy})`;
+  syncGoalUI();
 }
 
 // ---------- render ----------

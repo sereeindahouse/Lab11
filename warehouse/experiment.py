@@ -1,7 +1,7 @@
 """XIV долоо хоног (11.20–11.26) · Хариуцагч: Сэргэлэн
 
 1) evaluate_map / plot_episodes — VI-ийн олон оролдлогын үнэлгээ
-   (scripts/run_episodes.py ба Streamlit демо хуваалцана).
+   (scripts/run_episodes.py ашиглана).
 2) run_xiv / summarize / compare_p1 / vi_variants — scripts/run_xiv.py-ийн туршилт: Value Iteration, A* (замаа дахин төлөвлөдөг) ба A* (сохор гүйцэтгэл)
 гурван аргыг ижил санамсаргүй дараалалтай эпизодууд дээр харьцуулна.
 Онолын V(S)-ийг туршилтын дундаж discounted return-тэй тулгана.

@@ -14,13 +14,14 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 python -m warehouse.cli --map m10_b --algo astar
 python -m warehouse.cli --map m05_a --algo vi --p 0.8 --episode --seed 42
-python -m streamlit run app.py
+python scripts/serve_web.py
 ```
 
-The Streamlit demo opens at `http://localhost:8501` by default. It displays the
-A* path, explored cells, VI values and policy arrows, and an episode step slider.
-The CLI and core algorithms use only the Python standard library; plotting and
-the Streamlit demo need the additional packages in `requirements.txt`.
+The web demo opens at `http://127.0.0.1:8000`. It displays the A* search
+(with a Run button that animates explored cells and the path), VI values and
+policy arrows, and episode playback. The CLI, core algorithms and web API use
+only the Python standard library; plotting and the experiment scripts need the
+additional packages in `requirements.txt`.
 
 ## Where to read first
 
@@ -32,8 +33,7 @@ the Streamlit demo need the additional packages in `requirements.txt`.
 | [warehouse/vi.py](../warehouse/vi.py) | Bellman updates, policy extraction, and sampled episodes. |
 | [warehouse/cli.py](../warehouse/cli.py) | Command-line entry point for either algorithm. |
 | [warehouse/viz.py](../warehouse/viz.py) | Matplotlib drawings shared by the demo and experiment scripts. |
-| [app.py](../app.py) | Local Streamlit interface. |
-| [warehouse/generate.py](../warehouse/generate.py) | Parameterized map generators (shelf rows, serpentine, random); shared by `make_maps.py` and the demo. |
+| [warehouse/generate.py](../warehouse/generate.py) | Parameterized map generators (shelf rows, serpentine, random); used by `make_maps.py`. |
 | [warehouse/experiment.py](../warehouse/experiment.py) | Multi-episode VI evaluation, the p=1 VI-vs-A* check, and the XIV comparison (VI vs A* replan vs A* blind, in-place, γ=0.99). |
 | [public/index.html](../public/index.html) | Browser interface with SVG drawings and episode playback. |
 | [api/solve.py](../api/solve.py) | HTTP handler for the browser interface. |
@@ -191,7 +191,6 @@ re-run; only the `*_timing.csv` files and `xiv_p1_time.png` change. The VI scrip
 map (900 total) at `p=0.8`, seed `42 + i` for episode `i`, with a 200-step
 limit, and writes `episodes_p08.csv`, `episodes_summary.csv`, and
 `episodes_p08.png`; `--max-steps` and `--episodes` change those settings.
-The same evaluation is available in the Streamlit "Олон оролдлого" tab.
 
 Run `python -m pytest -q` to check movement and transition behavior, A* costs
 against BFS, VI against worked examples, episode behavior, map generators (defaults reproduce

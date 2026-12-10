@@ -29,6 +29,12 @@ class LocalHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / "public"), **kwargs)
 
+    def end_headers(self) -> None:
+        # Хөгжүүлэлтийн үед хөтөч хуучин index.html-ийг кэшээс харуулахгүй
+        if not self.path.startswith("/api/"):
+            self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def do_GET(self) -> None:
         api = API_ROUTES.get(self.path.split("?", 1)[0])
         if api is not None:

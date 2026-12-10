@@ -334,7 +334,7 @@ const state = { source: "builtin", map: "m05_a", kind: "a", n: 10, width: 2, len
   density: 0.25, mapseed: 42, goal: null, p: 0.8, gamma: 0.95, seed: 42, tab: "a", speed: 1,
   data: null, timer: null, animA: null, epScope: "this" };
 const cache = new Map();
-let dbTimer = null, reqSeq = 0, epSeq = 0, loadCtl = null;
+let dbTimer = null, reqSeq = 0, epSeq = 0, loadCtl = null, busyTimer = null;
 
 // ---------- controls ----------
 function buildControls() {
@@ -520,7 +520,8 @@ async function load() {
   try {
     let data = cache.get("s|" + key);
     if (!data) {
-      main.classList.add("pending"); $("busy").hidden = false;
+      main.classList.add("pending");
+      clearTimeout(busyTimer); busyTimer = setTimeout(() => { if (seq === reqSeq) $("busy").hidden = false; }, 400);
       const res = await fetch("/api/solve?" + key, { signal: loadCtl.signal });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || res.statusText);
@@ -536,7 +537,7 @@ async function load() {
     $("error").hidden = false;
     return false;
   } finally {
-    if (seq === reqSeq) { main.classList.remove("pending"); $("busy").hidden = true; }
+    if (seq === reqSeq) { main.classList.remove("pending"); clearTimeout(busyTimer); $("busy").hidden = true; }
   }
 }
 
@@ -602,23 +603,13 @@ function cellAt(svg, e) {
   if (x < 0 || y < 0 || x >= m.width || y >= m.height) return null;
   return { x, y, wall: m.grid[y][x] === "#", start: x === m.start[0] && y === m.start[1] };
 }
-function unhover(svg) {
-  svg.style.cursor = "";
-  if (svg._hov && svg._hov.parentNode === svg) svg._hov.style.display = "none";
-}
+function unhover(svg) { svg.style.cursor = ""; }
 function bindGrid(svg) {
   svg.addEventListener("mousemove", e => {
     const c = cellAt(svg, e);
     if (!c) return unhover(svg);
     if (c.wall || c.start) { unhover(svg); svg.style.cursor = "not-allowed"; return; }
-    svg.style.cursor = "pointer";
-    let h = svg._hov;
-    if (!h || h.parentNode !== svg)
-      h = svg._hov = el("rect", { fill: "rgba(31,35,40,.16)", stroke: "#1f2328", "stroke-width": .04,
-                                  "pointer-events": "none" }, svg);
-    h.setAttribute("x", c.x - .5); h.setAttribute("y", c.y - .5);
-    h.setAttribute("width", 1); h.setAttribute("height", 1);
-    h.style.display = "";
+    svg.style.cursor = "pointer";                    // хар хүрээтэй hover дөрвөлжин зурахгүй
   });
   svg.addEventListener("mouseleave", () => unhover(svg));
   svg.addEventListener("click", async e => {

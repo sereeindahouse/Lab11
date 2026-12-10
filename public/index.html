@@ -42,8 +42,6 @@
          border-radius: 6px; background: #fff; cursor: pointer; }
   details { margin-top: 14px; }
   details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
-  pre#mapText { background: #faf9f6; border: 1px solid var(--line); border-radius: 6px; padding: 8px;
-         font-size: 11px; line-height: 1.2; overflow: auto; max-height: 340px; margin: 6px 0 0; }
   .chips { margin: 0 0 16px; }
   .chip { display: inline-block; padding: 3px 11px; border: 1px solid var(--line); border-radius: 999px;
          background: #fff; font-size: 13px; color: var(--muted); margin: 0 6px 6px 0; }
@@ -164,13 +162,7 @@
       </div>
     </div>
 
-    <details>
-      <summary>Зураглалын текст (maps/*.txt формат)</summary>
-      <pre id="mapText"></pre>
-    </details>
-
     <div class="sec">Зорилго (G)</div>
-    <p class="hint" style="margin:0 0 8px">Зураг дээрх чөлөөт нүдэн дээр дарж G-г зөөнө.</p>
     <div class="gline"><span>G = <b id="gText">—</b></span><button id="gReset" class="mini" hidden>Анхны G</button></div>
 
     <div class="sec">Параметр</div>
@@ -182,12 +174,6 @@
 
     <label for="seed">seed (санамсаргүй оролдлого)</label>
     <input type="number" id="seed" value="42" min="0" max="1000000" step="1">
-
-    <p class="hint">
-      <b>S</b> — эхлэл, <b>G</b> — хүргэлтийн цэг, хүрэн — тавиур.<br>
-      Шагнал: G-д орох +50, бусад алхам −1.<br>
-      p = 0.8 үед робот 80% сонгосон чиглэлд, хажуу тус бүр 10%-д явна.
-    </p>
   </aside>
 
   <main>
@@ -198,7 +184,6 @@
     <div class="tabs">
       <button data-tab="a" class="on">A* хайлт (p=1)</button>
       <button data-tab="v">Value Iteration</button>
-      <button data-tab="e">Олон оролдлого (900)</button>
       <button data-tab="d">Динамик саад</button>
     </div>
 
@@ -237,8 +222,6 @@
             <thead><tr><th>хэмжүүр</th><th>A*</th><th>BFS</th></tr></thead>
             <tbody id="cmpBody"></tbody>
           </table>
-          <p class="note">A* нь <b>f = g + h</b> хамгийн бага оройг түрүүлж нээнэ; h = Манхэттэн зай.
-            BFS-тэй өртөг нь тэнцүү байх ёстой, харин нээсэн оройн тоо цөөн байх нь эвристикийн ашиг.</p>
         </div>
       </div>
     </section>
@@ -287,44 +270,6 @@
       </div>
     </section>
 
-    <section id="tab-e" hidden>
-      <p class="note">p = 1 үед Value Iteration-ий бодлого A*-ийн хамгийн богино замыг дагана (өртөг нь A*-тай тэнцүү).
-        Сонгосон p-д оролдлого <b>i</b> бүр <b>seed + i</b> санамсаргүй тоог ашиглана.
-        Тооцоолоход хэдэн секунд зарцуулж болно — товчийг дарахад л ажиллана.</p>
-      <div class="card ctrl">
-        <div class="ctitle">ТОХИРГОО</div>
-        <div class="stepbar">
-          <label class="inl">Зураглал бүрт оролдлого <input type="number" id="epN" min="10" max="500" step="10" value="100"></label>
-          <label class="inl">Алхмын хязгаар <input type="number" id="epMax" min="50" max="1000" step="50" value="200"></label>
-        </div>
-        <div class="stepbar">
-          <label class="inl radios"><input type="radio" name="escope" value="this" checked> Энэ зураглал</label>
-          <label class="inl radios"><input type="radio" name="escope" value="all"> Бүх 9 зураглал</label>
-          <button id="epRun" class="primary">Тооцоолох</button>
-          <span id="epInfo" class="runinfo"></span>
-        </div>
-      </div>
-
-      <div id="epMetrics" class="metrics four" hidden>
-        <div class="metric"><div class="k">Амжилт</div><div class="v" id="mEpSucc">—</div><div class="s" id="mEpSuccSub"></div></div>
-        <div class="metric"><div class="k">A* (p=1) өртөг</div><div class="v" id="mEpAstar">—</div><div class="s" id="mEpAstarSub"></div></div>
-        <div class="metric"><div class="k">Дундаж алхам</div><div class="v" id="mEpSteps">—</div><div class="s" id="mEpStepsSub"></div></div>
-        <div class="metric"><div class="k">Дундаж шагнал</div><div class="v" id="mEpRet">—</div><div class="s" id="mEpRetSub"></div></div>
-      </div>
-
-      <div class="card">
-        <table>
-          <thead><tr><th>зураглал</th><th>A* (p=1)</th><th>VI p=1</th><th>амжилт %</th><th>дундаж алхам</th><th>p90</th><th>дундаж/A*</th><th>дундаж шагнал</th></tr></thead>
-          <tbody id="epBody"><tr><td colspan="8">Тооцоолох товчийг дарна уу.</td></tr></tbody>
-        </table>
-      </div>
-
-      <div class="epcap">Амжилттай оролдлогын алхмын тархалт зураглал бүрээр: хүрээ = хамгийн бага…хамгийн их,
-        хайрцаг = медиан…p90, хар шугам = медиан, <span style="color:#d7301f">◆</span> = A* өртөг.</div>
-      <div class="card">
-        <svg id="epChart" class="epchart" viewBox="0 0 640 300"></svg>
-      </div>
-    </section>
 
     <section id="tab-d" hidden>
       <div class="card ctrl">
@@ -443,12 +388,9 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   $("tab-a").hidden = state.tab !== "a";
   $("tab-v").hidden = state.tab !== "v";
-  $("tab-e").hidden = state.tab !== "e";
   $("tab-d").hidden = state.tab !== "d";
   if (state.tab === "d" && !dyn.started) dynReset();
 });
-document.querySelectorAll("input[name=escope]").forEach(r => r.onchange = () => { state.epScope = r.value; });
-$("epRun").onclick = runEpisodes;
 
 function scheduleLoad() { clearTimeout(dbTimer); dbTimer = setTimeout(load, 250); }
 function syncSpeed() {
@@ -758,7 +700,6 @@ function render(d, fresh) {
     `<span class="chip">Чөлөөт нүд <b>${m.free_cells}</b></span>` +
     `<span class="chip s">Эхлэл S <b>(${m.start[0]}, ${m.start[1]})</b></span>` +
     `<span class="chip g">Зорилго G <b>(${m.goal[0]}, ${m.goal[1]})</b></span>`;
-  $("mapText").textContent = m.text || "—";
   if (fresh) $("infoA").textContent = "";
   if (fresh && typeof dyn !== "undefined") { stopDyn(); dyn.started = false; dyn.bots = []; if (state.tab === "d") dynReset(); }
   if (fresh) { $("step").max = d.episode.trail.length - 1; $("step").value = d.episode.trail.length - 1; }
@@ -849,121 +790,8 @@ function drawConv(deltas) {
 }
 function sup(n) { return String(n).split("").map(c => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]).join(""); }
 
-// ---------- олон оролдлого (900) ----------
 const dash = v => (typeof v === "number" && Number.isFinite(v)) ? v : "—";
 const fx = (v, d) => (typeof v === "number" && Number.isFinite(v)) ? v.toFixed(d) : "—";
-function successPct(s, rows) {
-  const rr = rows.filter(r => r.map === s.map);
-  if (rr.length) return 100 * rr.filter(r => r.success).length / rr.length;
-  if (typeof s.success_rate !== "number") return null;
-  return s.success_rate <= 1 ? s.success_rate * 100 : s.success_rate;
-}
-function quant(sorted, q) {
-  if (!sorted.length) return null;
-  const pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
-  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
-}
-async function runEpisodes() {
-  const seq = ++epSeq;
-  const scope = state.epScope;
-  const q = scope === "all" ? {} : mapQuery();
-  q.scope = scope;
-  q.p = state.p.toFixed(1); q.gamma = state.gamma.toFixed(2); q.seed = state.seed;
-  if (scope === "this" && state.goal) q.goal = state.goal.join(",");
-  let eps = Math.round((+$("epN").value || 100) / 10) * 10;
-  let mx = Math.round((+$("epMax").value || 200) / 50) * 50;
-  eps = Math.max(10, Math.min(500, eps)); mx = Math.max(50, Math.min(1000, mx));
-  $("epN").value = eps; $("epMax").value = mx;
-  q.episodes = eps; q.max_steps = mx;
-  const key = "e|" + new URLSearchParams(q).toString();
-  const btn = $("epRun");
-  btn.disabled = true; btn.textContent = "Тооцоолж байна…";
-  $("epInfo").textContent = "";
-  $("error").hidden = true;
-  try {
-    let body = cache.get(key);
-    if (!body) {
-      const res = await fetch("/api/episodes?" + new URLSearchParams(q).toString());
-      body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || res.statusText);
-      cache.set(key, body);
-    }
-    if (seq !== epSeq) return;
-    renderEpisodes(body);
-  } catch (e) {
-    if (seq !== epSeq) return;
-    $("error").textContent = "Алдаа: " + e.message;
-    $("error").hidden = false;
-  } finally {
-    if (seq === epSeq) { btn.disabled = false; btn.textContent = "Тооцоолох"; }
-  }
-}
-function renderEpisodes(b) {
-  const sums = b.summaries || [], rows = b.rows || [];
-  const isThis = b.scope === "this" && sums.length > 0;
-  $("epMetrics").hidden = !isThis;
-  $("epInfo").textContent = `${rows.length} оролдлого`;
-  if (isThis) {
-    const s = sums[0], pc = successPct(s, rows);
-    $("mEpSucc").textContent = pc === null ? "—" : fx(pc, 1) + "%";
-    $("mEpSuccSub").textContent = `${dash(s.timeouts)} хязгаарт хүрсэн`;
-    $("mEpAstar").textContent = dash(s.astar_cost);
-    $("mEpAstarSub").textContent = `VI p=1: ${dash(s.vi_p1_steps)}`;
-    $("mEpSteps").textContent = fx(s.mean_steps, 1);
-    $("mEpStepsSub").textContent = `медиан ${fx(s.median_steps, 1)} · p90 ${dash(s.p90_steps)}`;
-    $("mEpRet").textContent = fx(s.mean_return, 1);
-    $("mEpRetSub").textContent = `std ${fx(s.std_return, 1)}`;
-  }
-  $("epBody").innerHTML = sums.length ? sums.map(s => {
-    const pc = successPct(s, rows);
-    return `<tr><td>${s.map}</td><td class="n">${dash(s.astar_cost)}</td><td class="n">${dash(s.vi_p1_steps)}</td>` +
-      `<td class="n">${pc === null ? "—" : fx(pc, 1)}</td><td class="n">${fx(s.mean_steps, 1)}</td>` +
-      `<td class="n">${dash(s.p90_steps)}</td><td class="n">${fx(s.steps_over_astar, 2)}</td>` +
-      `<td class="n">${fx(s.mean_return, 1)}</td></tr>`;
-  }).join("") : `<tr><td colspan="8">Өгөгдөл алга.</td></tr>`;
-  drawEpChart(sums, rows);
-}
-function drawEpChart(sums, rows) {
-  const svg = $("epChart"); svg.innerHTML = "";
-  const W = 640, L = 52, R = 628, T = 14, B = 262;
-  const groups = sums.map(s => {
-    const st = rows.filter(r => r.map === s.map && r.success && typeof r.steps === "number")
-                   .map(r => r.steps).sort((a, b) => a - b);
-    return { name: s.map, st, astar: s.astar_cost, lo: st[0], hi: st[st.length - 1],
-             med: quant(st, .5), p90: quant(st, .9) };
-  });
-  const vals = groups.flatMap(g => [g.hi, g.astar]).filter(v => typeof v === "number");
-  const top = Math.max(5, Math.ceil(Math.max(1, ...vals) * 1.1));
-  const sy = v => B - (v / top) * (B - T);
-  for (let i = 0; i <= 5; i++) {
-    const v = top * i / 5, y = sy(v);
-    el("line", { x1: L, x2: R, y1: y, y2: y, stroke: "#eee" }, svg);
-    text(svg, L - 6, y, String(Math.round(v)), { "text-anchor": "end", "font-size": 11, fill: "#666" });
-  }
-  el("line", { x1: L, x2: L, y1: T, y2: B, stroke: "#999" }, svg);
-  el("line", { x1: L, x2: R, y1: B, y2: B, stroke: "#999" }, svg);
-  el("text", { x: 14, y: (T + B) / 2, "text-anchor": "middle", "font-size": 11, fill: "#666",
-               transform: `rotate(-90 14 ${(T + B) / 2})` }, svg).textContent = "алхам";
-  const band = (R - L) / Math.max(1, groups.length);
-  groups.forEach((g, i) => {
-    const cx = L + band * (i + .5), bw = Math.min(40, band * .4);
-    text(svg, cx, B + 14, g.name, { "font-size": 11, fill: "#333" });
-    if (!g.st.length) { text(svg, cx, B - 12, "—", { "font-size": 12, fill: "#999" }); }
-    else {
-      el("line", { x1: cx, x2: cx, y1: sy(g.lo), y2: sy(g.hi), stroke: "#777", "stroke-width": 1.5 }, svg);
-      el("line", { x1: cx - bw / 4, x2: cx + bw / 4, y1: sy(g.lo), y2: sy(g.lo), stroke: "#777", "stroke-width": 1.5 }, svg);
-      el("line", { x1: cx - bw / 4, x2: cx + bw / 4, y1: sy(g.hi), y2: sy(g.hi), stroke: "#777", "stroke-width": 1.5 }, svg);
-      el("rect", { x: cx - bw / 2, y: sy(g.p90), width: bw, height: Math.max(1, sy(g.med) - sy(g.p90)),
-                   fill: "#9ecae1", stroke: "#2171b5", "stroke-width": 1 }, svg);
-      el("line", { x1: cx - bw / 2, x2: cx + bw / 2, y1: sy(g.med), y2: sy(g.med), stroke: "#08306b", "stroke-width": 2 }, svg);
-    }
-    if (typeof g.astar === "number") {
-      const y = sy(g.astar), r = 6;
-      el("polygon", { points: `${cx},${y - r} ${cx + r},${y} ${cx},${y + r} ${cx - r},${y}`,
-                      fill: "#d7301f", stroke: "#fff", "stroke-width": 1 }, svg);
-    }
-  });
-}
 
 // ---------- init ----------
 buildControls();

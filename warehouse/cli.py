@@ -1,4 +1,4 @@
-"""Командын мөрийн прототип (XII долоо хоног) — Streamlit саатвал нөөц хувилбар.
+"""Командын мөрийн прототип (XII долоо хоног) — вэб хувилбар саатвал нөөц хувилбар.
 
 Жишээ:
     python -m warehouse.cli --map m10_b --algo astar
@@ -44,7 +44,9 @@ def main(argv: list[str] | None = None) -> None:
         print(env.render(policy=r.policy))
         print(f"\nVI (p={args.p}, γ={args.gamma}): {r.iterations} давталт, "
               f"нийлсэн={r.converged}, {r.plan_ms:.1f} мс, V(S)={r.V[env.start]:.3f}")
-        if args.episode:
+        if args.episode and astar(env).path is None:
+            print("Оролдлого алгасав: G хүрэх боломжгүй.")
+        elif args.episode:
             ep = run_episode(env, r.policy, args.p, random.Random(args.seed))
             print(env.render(path=ep["trail"]))
             print(f"Оролдлого: амжилт={ep['success']}, алхам={ep['steps']}, "

@@ -24,11 +24,11 @@ python scripts/run_episodes.py   # VI-ийн 900 оролдлого → results/
 python scripts/run_xiv.py        # VI / A* дахин төлөвлөх / A* сохор, in-place, γ=0.99 → results/xiv_*.csv, *.png
 python -m warehouse.cli --map m10_b --algo astar          # командын мөрийн хувилбар
 python -m warehouse.cli --map m05_a --algo vi --p 0.8 --episode
-python -m streamlit run app.py   # демо (хөтөч дээр http://localhost:8501)
+python scripts/serve_web.py      # демо: вэб хувилбар (public/ + /api/solve) Vercel-гүйгээр, http://127.0.0.1:8000
 ```
 
-> **Windows тэмдэглэл.** `streamlit.exe`, `jupyter.exe` зэрэг файлыг Smart App Control хаавал
-> `python -m streamlit ...`, `python -m pytest` гэж `python -m`-ээр ажиллуулна.
+> **Windows тэмдэглэл.** `jupyter.exe`, `pytest.exe` зэрэг файлыг Smart App Control хаавал
+> `python -m jupyter ...`, `python -m pytest` гэж `python -m`-ээр ажиллуулна.
 > Монгол үсэг консолд зөв гарахын тулд CLI болон `make_maps.py` гаралтаа UTF-8 болгодог.
 
 ## Бүтэц
@@ -36,10 +36,10 @@ python -m streamlit run app.py   # демо (хөтөч дээр http://localhos
 | Файл | Агуулга | Долоо хоног | Хариуцагч |
 |---|---|---|---|
 | `warehouse/env.py` | Орчин: хил/саад, p=1 ба p=0.8 шилжилт, шагнал | X | Ариунбилэг |
-| `scripts/make_maps.py`, `maps/` | 9 зураглал + `no_path` | X | Ариунбилэг |
+| `scripts/make_maps.py`, `maps/` | 9 үндсэн зураглал (туршилтад) + вэбд 15/25/30 хэмжээтэй 9 нэмэлт + `no_path` | X | Ариунбилэг |
 | `warehouse/astar.py` | A* (Манхэттэн h), BFS тулгалт | XI | Сэргэлэн |
 | `scripts/run_astar.py` | A* хэмжилт → CSV, зураг | XI | Сэргэлэн |
-| `warehouse/viz.py`, `warehouse/cli.py`, `app.py` | Зураг, CLI, Streamlit прототип | XII | Хамт |
+| `warehouse/viz.py`, `warehouse/cli.py` | Зураг, CLI прототип | XII | Хамт |
 | `warehouse/generate.py` | Зураглал үүсгэгч: a (тавиурын өргөн/урт), b (коридорын өргөн), c (нягт, seed) | XIV | |
 | `warehouse/experiment.py`, `scripts/run_episodes.py` | p=1 харьцуулалт (VI = A*), VI-ийн 900 оролдлого → CSV, зураг | XIV | Сэргэлэн |
 | `public/index.html`, `api/solve.py`, `warehouse/web.py`, `vercel.json` | Вэб интерфэйс, JSON API, Vercel тохиргоо | XII | Хамт |
@@ -56,7 +56,9 @@ python -m streamlit run app.py   # демо (хөтөч дээр http://localhos
 * p=1: 100% сонгосон чиглэл. p=0.8: 80% сонгосон, хоёр хажуу тус бүр 10%.
 * Шагнал: G-д орох +50, бусад алхам −1; G-д хүрмэгц дуусна. γ = 0.95, θ = 10⁻⁶.
 * p нь [0, 1] завсраас гадуур бол `ValueError`. Q тэнцүү (10⁻⁹ дотор) бол U, D, L, R дарааллаар сонгоно.
-* Туршилтууд seed = 42 тул дахин ажиллуулахад яг ижил CSV гарна.
+* Туршилтууд seed = 42 тул дахин ажиллуулахад яг ижил CSV гарна. Хугацааны багана (мс, speedup)
+  компьютер, ажиллуулалт бүрт өөр байдаг тул тусад нь `*_timing.csv` файлд бичигдэнэ
+  (`astar_results_timing.csv`, `vi_results_timing.csv`, `xiv_p1_compare_timing.csv`, мөн `xiv_p1_time.png`).
 * Зураглалын тэмдэгт: `.` чөлөөт, `#` тавиур, `S` эхлэл, `G` хүргэлтийн цэг.
   `a` — тавиурын эгнээ, `b` — могой хэлбэрийн (тойрох) тавиур, `c` — seed=42 санамсаргүй 25% саад.
 
@@ -64,7 +66,7 @@ python -m streamlit run app.py   # демо (хөтөч дээр http://localhos
 
 - [x] X: орчин, 9 зураглал, тест
 - [x] XI: A*, BFS тулгалт, 3 үндсэн тест, хэмжилт
-- [x] XII: CLI + Streamlit прототип
+- [x] XII: CLI + Streamlit прототип (дараа нь вэб хувилбараар сольсон)
 - [x] XIII: Value Iteration, үйлдэл сонголт, гар тооцоо, нийлэлтийн график
 - [x] XIV: p=1 харьцуулалт (9/9 VI = A*), p=0.8 үед 900 оролдлого → CSV (VI 900/900)
 - [x] XIV нэмэлт: A* дахин төлөвлөх / сохор, γ = 0.99 ба in-place шинэчлэлт

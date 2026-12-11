@@ -74,6 +74,11 @@ def value_iteration(env: GridWorld, p: float = 1.0, gamma: float = 0.95,
     t0 = time.perf_counter()
     states = env.reachable_states() if prune_unreachable else env.states()
     V = {s: 0.0 for s in states}
+    # Шилжилт ба шагналыг нэг удаа урьдчилан бодно (давталт бүрт env.transitions-ийг
+    # дахин дуудахгүй) — тоон үр дүн q_value-тэй яг ижил, зөвхөн хурдан.
+    table = {s: [[(pr, s2, env.reward(s, a, s2)) for pr, s2 in env.transitions(s, a, p)]
+                 for a in ACTIONS]
+             for s in states if not env.is_terminal(s)}
     deltas: list[float] = []
     history: list[dict[State, float]] = []
     updates = 0
@@ -84,7 +89,7 @@ def value_iteration(env: GridWorld, p: float = 1.0, gamma: float = 0.95,
             for s in states:
                 if env.is_terminal(s):
                     continue
-                v = max(q_value(env, V, s, a, p, gamma) for a in ACTIONS)
+                v = max(sum(pr * (r + gamma * V[s2]) for pr, s2, r in tr) for tr in table[s])
                 delta = max(delta, abs(v - V[s]))
                 V[s] = v
                 updates += 1
@@ -94,7 +99,8 @@ def value_iteration(env: GridWorld, p: float = 1.0, gamma: float = 0.95,
                 if env.is_terminal(s):
                     V_new[s] = 0.0
                     continue
-                V_new[s] = max(q_value(env, V, s, a, p, gamma) for a in ACTIONS)
+                V_new[s] = max(sum(pr * (r + gamma * V[s2]) for pr, s2, r in tr)
+                               for tr in table[s])
                 updates += 1
             delta = max(abs(V_new[s] - V[s]) for s in states)
             V = V_new                  # синхрон (бүх s-ийг хуучин V_k-аар) шинэчилнэ

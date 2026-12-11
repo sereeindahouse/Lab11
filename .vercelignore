@@ -1,7 +1,6 @@
 # Vercel-д зөвхөн вэб хувилбар (public/, api/, warehouse/, maps/) хэрэгтэй.
-# requirements.txt-ийг хасна: streamlit/matplotlib суулгавал функц хэт томорно, API нь стандарт сангаар ажилладаг.
+# requirements.txt-ийг хасна: matplotlib/pandas суулгавал функц хэт томорно, API нь стандарт сангаар ажилладаг.
 requirements.txt
-app.py
 experiments.ipynb
 results/
 tests/

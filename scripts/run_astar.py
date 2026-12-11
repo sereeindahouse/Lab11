@@ -1,11 +1,11 @@
 """XI долоо хоногийн хэмжилт: 9 зураглал дээр A* ба BFS.
 
-Гаралт: results/astar_results.csv, results/astar_paths.png
+Гаралт: results/astar_results.csv, results/astar_results_timing.csv (хугацаа),
+        results/astar_paths.png
 Хугацааг 30 удаа давтаж медианыг авна (нэг удаагийн хэмжилт хэт хэлбэлздэг).
 """
 from __future__ import annotations
 
-import csv
 import statistics
 import sys
 from pathlib import Path
@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from warehouse.astar import astar, bfs, manhattan  # noqa: E402
 from warehouse.maps import load_all  # noqa: E402
+from warehouse.results_io import write_split  # noqa: E402
 from warehouse.viz import draw  # noqa: E402
 
 REPEAT = 30
@@ -48,10 +49,7 @@ def main() -> None:
             "cost_match": a.cost == b.cost,
             "expanded_saving_pct": round(100 * (1 - a.expanded / b.expanded), 1),
         })
-    with open(OUT / "astar_results.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
-        w.writeheader()
-        w.writerows(rows)
+    write_split(OUT / "astar_results.csv", rows)
 
     fig, axes = plt.subplots(3, 3, figsize=(12, 12))
     for ax, env, r in zip(axes.flat, envs, rows):

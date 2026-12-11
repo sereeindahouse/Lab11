@@ -1,6 +1,7 @@
 """XIII долоо хоногийн хэмжилт: 9 зураглал × p∈{1, 0.8} дээр Value Iteration.
 
-Гаралт: results/vi_results.csv          — давталт, хугацаа, V(S), policy-ийн ялгаа
+Гаралт: results/vi_results.csv          — давталт, V(S), policy-ийн ялгаа
+        results/vi_results_timing.csv   — төлөвлөлтийн хугацаа (мс, ажиллуулах бүрт өөр)
         results/vi_convergence.csv      — давталт бүрийн max|ΔV|
         results/vi_convergence.png      — нийлэлтийн муруй (лог шкал)
         results/vi_policy_p08.png       — p=0.8 үеийн policy (сум) ба V (өнгө)
@@ -18,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 import matplotlib.pyplot as plt  # noqa: E402
 
 from warehouse.maps import load_all  # noqa: E402
+from warehouse.results_io import write_split  # noqa: E402
 from warehouse.viz import draw  # noqa: E402
 from warehouse.vi import value_iteration  # noqa: E402
 
@@ -49,10 +51,7 @@ def main() -> None:
         rows[-1]["policy_diff_vs_p1"] = diff
         rows[-2]["policy_diff_vs_p1"] = 0
 
-    with open(OUT / "vi_results.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
-        w.writeheader()
-        w.writerows(rows)
+    write_split(OUT / "vi_results.csv", rows, key_cols=("map", "p"))
     with open(OUT / "vi_convergence.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(conv_rows[0]))
         w.writeheader()

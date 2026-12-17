@@ -31,10 +31,10 @@ class VIResult:
     policy: dict[State, str]
     iterations: int
     converged: bool
-    deltas: list[float] = field(default_factory=list)   # давталт бүрийн max|ΔV|
+    deltas: list[float] = field(default_factory=list)
     plan_ms: float = 0.0
-    updates: int = 0                                     # нийт V(s) шинэчлэлтийн тоо
-    history: list[dict[State, float]] = field(default_factory=list)  # V_1..V_k (keep_history үед)
+    updates: int = 0
+    history: list[dict[State, float]] = field(default_factory=list)
 
 
 def q_value(env: GridWorld, V: dict[State, float], s: State, a: str,
@@ -74,8 +74,6 @@ def value_iteration(env: GridWorld, p: float = 1.0, gamma: float = 0.95,
     t0 = time.perf_counter()
     states = env.reachable_states() if prune_unreachable else env.states()
     V = {s: 0.0 for s in states}
-    # Шилжилт ба шагналыг нэг удаа урьдчилан бодно (давталт бүрт env.transitions-ийг
-    # дахин дуудахгүй) — тоон үр дүн q_value-тэй яг ижил, зөвхөн хурдан.
     table = {s: [[(pr, s2, env.reward(s, a, s2)) for pr, s2 in env.transitions(s, a, p)]
                  for a in ACTIONS]
              for s in states if not env.is_terminal(s)}
@@ -103,7 +101,7 @@ def value_iteration(env: GridWorld, p: float = 1.0, gamma: float = 0.95,
                                for tr in table[s])
                 updates += 1
             delta = max(abs(V_new[s] - V[s]) for s in states)
-            V = V_new                  # синхрон (бүх s-ийг хуучин V_k-аар) шинэчилнэ
+            V = V_new
         deltas.append(delta)
         if keep_history:
             history.append(dict(V))
@@ -133,7 +131,7 @@ def run_episode(env: GridWorld, policy: dict[State, str], p: float,
     choose_ns = 0
     for step in range(1, max_steps + 1):
         t = time.perf_counter_ns()
-        a = policy[s]                  # хүснэгтээс уншина -> маш хурдан
+        a = policy[s]
         choose_ns += time.perf_counter_ns() - t
         s2 = env.sample_step(s, a, p, rng)
         r = env.reward(s, a, s2)

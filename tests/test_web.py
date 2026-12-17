@@ -7,7 +7,6 @@ from warehouse.maps import MAIN_MAPS
 from warehouse.web import (ALL_MAPS, BadRequest, build_env, episodes, parse_episodes,
                            parse_params, solve)
 
-# Шинэ томоохон зураглалаас зөвхөн гурвыг (VI удаан тул) тестэнд оруулна
 SOLVE_MAPS = ["m05_a", "m05_b", "m05_c", "m10_a", "m10_b", "m10_c",
               "m20_a", "m20_b", "m20_c", "no_path", "m15_a", "m25_b", "m30_c"]
 
@@ -15,7 +14,7 @@ SOLVE_MAPS = ["m05_a", "m05_b", "m05_c", "m10_a", "m10_b", "m10_c",
 @pytest.mark.parametrize("name", SOLVE_MAPS)
 def test_solve_json_bolno(name):
     out = solve(*parse_params({"map": name, "p": "0.8", "gamma": "0.95", "seed": "42"}))
-    json.dumps(out)                                   # JSON болгож чадах ёстой
+    json.dumps(out)
     m = out["map"]
     assert len(out["vi"]["V"]) == m["free_cells"]
     assert out["episode"]["trail"][0] == m["start"]

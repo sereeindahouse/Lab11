@@ -91,10 +91,8 @@
   .inl input[type=number] { width: 96px; }
   .inl.radios { gap: 12px; color: var(--ink); }
   .inl.radios input { margin: 0 4px 0 0; accent-color: var(--accent); }
-  /* G-г дарж чирэхэд хөтөч текст сонгож (хар дөрвөлжин) зурахгүй */
   svg.grid { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; outline: none; }
   svg.grid text { pointer-events: none; }
-  /* Ачаалж байх үед хуудсыг бүхэлд нь бүдгэрүүлэхгүй: зөвхөн хуучирсан VI хэсэг бүдгэрнэ */
   .pending #gridV, .pending #tab-v .metrics, .pending #epNote, .pending #conv
     { opacity: .4; transition: opacity .15s; }
   .busy { position: fixed; top: 14px; right: 18px; z-index: 5; background: #1f2328; color: #fff;
@@ -315,11 +313,11 @@
 const BUILTIN = ["m05_a","m05_b","m05_c","m10_a","m10_b","m10_c","m15_a","m15_b","m15_c",
                  "m20_a","m20_b","m20_c","m25_a","m25_b","m25_c","m30_a","m30_b","m30_c","no_path"];
 const PS = [1.0, 0.9, 0.8, 0.7];
-const SPEED = [3000, 1500, 600];                    // Удаан / Дунд / Хурдан (ms)
+const SPEED = [3000, 1500, 600];
 const ARROW = {U: "↑", D: "↓", L: "←", R: "→"};
 const YLGN = ["#ffffe5","#f7fcb9","#d9f0a3","#addd8e","#78c679","#41ab5d","#238443","#006837","#004529"];
 const NS = "http://www.w3.org/2000/svg";
-const LAB = 0.8;                                    // зайны тэмдэг (нэгж) — багана/мөрийн дугаарт
+const LAB = 0.8;
 const $ = id => document.getElementById(id);
 
 const state = { source: "builtin", map: "m05_a", kind: "a", n: 10, width: 2, length: 4, corridor: 2,
@@ -328,7 +326,6 @@ const state = { source: "builtin", map: "m05_a", kind: "a", n: 10, width: 2, len
 const cache = new Map();
 let dbTimer = null, reqSeq = 0, epSeq = 0, loadCtl = null, busyTimer = null;
 
-// ---------- controls ----------
 function buildControls() {
   const groups = new Map();
   for (const m of BUILTIN) {
@@ -423,7 +420,6 @@ function syncGoalUI() {
   $("gReset").hidden = !state.goal;
 }
 
-// ---------- query params ----------
 function mapQuery() {
   if (state.source === "builtin") return { source: "builtin", map: state.map };
   const q = { source: "gen", kind: state.kind, n: state.n };
@@ -439,8 +435,6 @@ function solveQuery() {
   return q;
 }
 
-// ---------- animation ----------
-// Хугацаанд суурилсан анимаци: зураглал хэдий том ч сонгосон хугацаанд дуусна (кадр алгасна).
 function animate(ms, onFrame, onDone) {
   stopPlay();
   const t0 = performance.now();
@@ -464,7 +458,7 @@ $("runA").onclick = () => {
   if (!d) return;
   if (state.timer) { stopPlay(); drawA(d); $("infoA").textContent = ""; return; }
   const nE = d.astar.expanded_order.length, nP = d.astar.path ? d.astar.path.length : 0;
-  const split = nP ? 0.65 : 1;                       // 65% нээх, 35% зам зурах
+  const split = nP ? 0.65 : 1;
   animate(SPEED[state.speed], t => {
     const e = Math.max(1, Math.ceil(Math.min(1, t / split) * nE));
     const p = t <= split ? 0 : Math.ceil((t - split) / (1 - split) * nP);
@@ -478,7 +472,7 @@ $("resetA").onclick = () => {
   const d = state.data;
   if (!d) return;
   stopPlay();
-  state.animA = { e: 0, p: 0 };                      // зөвхөн S, G харагдана
+  state.animA = { e: 0, p: 0 };
   drawA(d); $("infoA").textContent = "";
 };
 $("step").oninput = () => { stopPlay(); drawV(state.data); };
@@ -498,14 +492,13 @@ $("play").onclick = () => {
   }, stopPlay);
 };
 
-// ---------- data ----------
 async function load() {
   clearTimeout(dbTimer);
   stopPlay();
   const seq = ++reqSeq;
   const key = new URLSearchParams(solveQuery()).toString();
   const main = document.querySelector("main");
-  if (loadCtl) loadCtl.abort();                      // өмнөх (хуучирсан) хүсэлтийг цуцална
+  if (loadCtl) loadCtl.abort();
   loadCtl = new AbortController();
   $("error").hidden = true;
   try {
@@ -518,7 +511,7 @@ async function load() {
       if (!res.ok) throw new Error(body.error || res.statusText);
       cache.set("s|" + key, body); data = body;
     }
-    if (seq !== reqSeq) return null;                 // хуучин хүсэлт — үл тоомсорлох
+    if (seq !== reqSeq) return null;
     state.data = data;
     render(data, true);
     return true;
@@ -532,7 +525,6 @@ async function load() {
   }
 }
 
-// ---------- svg helpers ----------
 function el(tag, attrs, parent) {
   const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -550,10 +542,10 @@ function lerpColor(stops, t) {
   const b = stops[i + 1].match(/\w\w/g).map(h => parseInt(h, 16));
   return "rgb(" + a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",") + ")";
 }
-const scaleOf = m => (m.width > 15 || m.height > 15) ? 0.72 : 1;   // том зураглалд тэмдэг жижиглэнэ
+const scaleOf = m => (m.width > 15 || m.height > 15) ? 0.72 : 1;
 function baseGrid(svg, m, fillFor) {
   svg.innerHTML = "";
-  const sc = scaleOf(m), P = 0.05 + LAB;               // зүүн/дээд зай — дугаарт
+  const sc = scaleOf(m), P = 0.05 + LAB;
   svg.setAttribute("viewBox", `${-0.5 - P} ${-0.5 - P} ${m.width + P + 0.05} ${m.height + P + 0.05}`);
   const sw = m.width > 15 || m.height > 15 ? 0.012 : 0.02;
   for (let y = 0; y < m.height; y++)
@@ -561,7 +553,6 @@ function baseGrid(svg, m, fillFor) {
       el("rect", { x: x - .5, y: y - .5, width: 1, height: 1,
                    fill: m.grid[y][x] === "#" ? "#5b4636" : fillFor(x, y),
                    stroke: "#cfcfcf", "stroke-width": sw }, svg);
-  // багана (дээд) ба мөр (зүүн) дугаар; том зураглалд 5-н алхам
   const fs = sc < 1 ? 0.24 : 0.32, every = m.width > 15 ? 5 : 1, everyR = m.height > 15 ? 5 : 1;
   for (let x = 0; x < m.width; x++)
     if (x % every === 0) text(svg, x, -0.5 - LAB / 2, String(x), { "font-size": fs, fill: "#6b6f76" });
@@ -583,7 +574,6 @@ function robot(svg, [x, y], sc) {
   el("circle", { cx: x, cy: y, r: .28 * sc, fill: "#ff7f00", stroke: "#000", "stroke-width": .04 * sc }, svg);
 }
 
-// ---------- grid interaction (G-г зөөх) ----------
 function cellAt(svg, e) {
   const d = state.data;
   if (!d) return null;
@@ -600,10 +590,9 @@ function bindGrid(svg) {
     const c = cellAt(svg, e);
     if (!c) return unhover(svg);
     if (c.wall || c.start) { unhover(svg); svg.style.cursor = "not-allowed"; return; }
-    svg.style.cursor = "pointer";                    // хар хүрээтэй hover дөрвөлжин зурахгүй
+    svg.style.cursor = "pointer";
   });
   svg.addEventListener("mouseleave", () => unhover(svg));
-  // Дарах үед текст сонголт/чирэлт эхлэхгүй (G-г чирж зөөхөд click нь суллах нүдэнд ажиллана)
   svg.addEventListener("mousedown", e => { if (e.button === 0) e.preventDefault(); });
   svg.addEventListener("dragstart", e => e.preventDefault());
   svg.addEventListener("click", async e => {
@@ -613,14 +602,12 @@ function bindGrid(svg) {
     const prev = state.goal;
     state.goal = [c.x, c.y];
     const sel = window.getSelection && getSelection(); if (sel) sel.removeAllRanges();
-    previewGoal(c.x, c.y);                           // G ба A* зам шууд шинэчлэгдэнэ
+    previewGoal(c.x, c.y);
     const ok = await load();
-    if (ok === false) { state.goal = prev; render(state.data, false); }   // алдаа — G-г буцаана
+    if (ok === false) { state.goal = prev; render(state.data, false); }
   });
 }
 
-// ---------- instant goal preview ----------
-// warehouse/astar.py-тэй яг ижил A*: түлхүүр (f, h, дараалал), хөрш U, D, L, R дарааллаар.
 function astarLocal(m, goal) {
   const free = (x, y) => x >= 0 && y >= 0 && x < m.width && y < m.height && m.grid[y][x] !== "#";
   const h = (x, y) => Math.abs(x - goal[0]) + Math.abs(y - goal[1]);
@@ -679,7 +666,6 @@ function previewGoal(gx, gy) {
   grid[gy] = grid[gy].slice(0, gx) + "G" + grid[gy].slice(gx + 1);
   const pm = Object.assign({}, m, { grid, goal: [gx, gy] });
   const a = astarLocal(pm, [gx, gy]);
-  // A* хэсэг шууд, VI хэсэг серверийн хариу иртэл хуучин утгаараа (бүдэг) үлдэнэ
   drawA({ map: pm, astar: a });
   $("cmpBody").innerHTML =
     `<tr><td>замын өртөг</td><td class="n">${a.cost ?? "—"}</td><td class="n">…</td></tr>` +
@@ -691,7 +677,6 @@ function previewGoal(gx, gy) {
   syncGoalUI();
 }
 
-// ---------- render ----------
 function render(d, fresh) {
   const m = d.map;
   $("chips").innerHTML =
@@ -717,7 +702,6 @@ function render(d, fresh) {
   $("epNote").innerHTML = ep.skipped ? "Оролдлого алгасав: G хүрэх боломжгүй." : `Оролдлого (seed ${ep.seed}): <b>${ep.success ? "амжилттай" : "бүтэлгүй"}</b>, ` +
     `${ep.steps} алхам, нийт шагнал ${ep.return.toFixed(0)}` +
     (ep.success ? "" : ` — ${ep.max_steps || 200} алхамд G-д хүрээгүй.`) +
-    // γ бага, зам урт үед G-ийн +50 шагнал эхлэл хүртэл "сонсогдохгүй" (≈ 50·γ^зай → 0), бодлого төөрнө
     (d.astar.cost && 50 * Math.pow(d.vi.gamma, d.astar.cost) < 0.01
       ? `<br>⚠ γ = ${d.vi.gamma} бол ${d.astar.cost} алхмын цаадах G-ийн шагнал эхлэл хүртэл бараг 0 болж
          арилна (50·γ<sup>${d.astar.cost}</sup> ≈ ${(50 * Math.pow(d.vi.gamma, d.astar.cost)).toExponential(0)}),
@@ -727,14 +711,14 @@ function render(d, fresh) {
 
 function drawA(d) {
   const m = d.map, svg = $("gridA"), sc = scaleOf(m);
-  const an = state.animA;                            // null = бүтэн үр дүн
+  const an = state.animA;
   const order = an ? d.astar.expanded_order.slice(0, an.e) : d.astar.expanded_order;
   const exp = new Set(an || $("showExp").checked ? order.map(s => s.join(",")) : []);
   baseGrid(svg, m, (x, y) => exp.has(x + "," + y) ? "#c9dfee" : "#f7f5ef");
   const path = an ? (d.astar.path || []).slice(0, an.p) : d.astar.path;
   polyline(svg, path, "#d7301f", Math.max(.08, .16 * sc - m.width / 250));
   badge(svg, m.start, "S", "#2171b5", sc); badge(svg, m.goal, "G", "#238b45", sc);
-  if (an) {                                          // робот одоо байгаа нүд
+  if (an) {
     const r = an.p ? path[path.length - 1] : order[order.length - 1];
     if (r) robot(svg, r, sc);
   }
@@ -793,19 +777,16 @@ function sup(n) { return String(n).split("").map(c => "⁻⁰¹²³⁴⁵⁶⁷�
 const dash = v => (typeof v === "number" && Number.isFinite(v)) ? v : "—";
 const fx = (v, d) => (typeof v === "number" && Number.isFinite(v)) ? v.toFixed(d) : "—";
 
-// ---------- init ----------
 buildControls();
 
-// ---------- dynamic obstacles (Динамик саад) ----------
-// Бүх зүйл хөтөч дээр: astarLocal-оор (сервертэй яг ижил A*) дахин төлөвлөнө.
-const DYN_STEP_MS = [260, 120, 45];                  // Удаан / Дунд / Хурдан — нэг алхамд
-const DYN_MAX = 600;                                 // нийт хугацааны хязгаар (tick)
+const DYN_STEP_MS = [260, 120, 45];
+const DYN_MAX = 600;
 const dyn = { started: false, timer: null, t: 0, bots: [] };
-function mulberry32(a) {                             // seed-тэй жижиг PRNG (робот бүрт ижил дараалал)
+function mulberry32(a) {
   return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
-function dynPlan(m, boxes, from) {                   // хайрцгийг саад гэж үзэн from-оос G хүртэл
+function dynPlan(m, boxes, from) {
   const grid = m.grid.map((row, y) => [...row].map((c, x) => boxes.has(x + "," + y) ? "#" : c).join(""));
   return astarLocal(Object.assign({}, m, { grid, start: from }), m.goal).path;
 }
@@ -829,14 +810,12 @@ function stopDyn() {
   $("dynRun").textContent = "▶ Ажиллуулах";
 }
 function dynSpawn(b, m, rate, life) {
-  // Замын өмнө (1–6 алхмын зайд) санамсаргүй нүдэнд хайрцаг гаргана: робот, S, G дээр биш
   if (!b.plan || b.rng() >= rate) return;
   const i = b.plan.findIndex(c => c[0] === b.pos[0] && c[1] === b.pos[1]);
   const ahead = b.plan.slice(i + 1, i + 7).filter(([x, y]) =>
     !(x === m.goal[0] && y === m.goal[1]) && !(x === m.start[0] && y === m.start[1]) && !b.boxes.has(x + "," + y));
   if (!ahead.length) return;
   const [x, y] = ahead[Math.floor(b.rng() * ahead.length)], k = x + "," + y;
-  // Хүн гарц руу орж ирсэн мэт: G-г бүр мөсөн тусгаарлах нүдэнд (цорын ганц гарц) гаргахгүй
   const test = new Map(b.boxes); test.set(k, life);
   if (dynPlan(m, test, b.pos)) b.boxes.set(k, life);
 }
@@ -847,12 +826,12 @@ function dynStep(b, m, rate, life) {
   const i = b.plan ? b.plan.findIndex(c => c[0] === b.pos[0] && c[1] === b.pos[1]) : -1;
   let next = b.plan && i >= 0 ? b.plan[i + 1] : null;
   if (b.kind === "replan" && (!b.plan || b.plan.slice(i + 1).some(blocked))) {
-    const np = dynPlan(m, b.boxes, b.pos);           // зам хаагдсан — шинэ зам
+    const np = dynPlan(m, b.boxes, b.pos);
     if (np) { if (b.plan) { b.old = b.plan; b.replans++; } b.plan = np; next = np[1]; }
     else { b.plan = null; next = null; }
   }
   if (next && !blocked(next)) { b.pos = next.slice(); b.trail.push(b.pos.slice()); b.moves++; b.stuck = false; }
-  else { b.stuck = true; b.done = true; b.failed = true; b.end = dyn.t; return; }   // саад байнгын тул дахин хүлээх утгагүй
+  else { b.stuck = true; b.done = true; b.failed = true; b.end = dyn.t; return; }
   if (b.pos[0] === m.goal[0] && b.pos[1] === m.goal[1]) { b.done = true; b.end = dyn.t; }
 }
 function dynTick() {
@@ -907,7 +886,7 @@ $("dynRun").onclick = () => {
 };
 $("dynReset").onclick = dynReset;
 $("dynRate").oninput = () => dyn.bots.length && dynDraw();
-for (const id of ["gridDR", "gridDB"]) {             // нүдэн дээр дарж хоёр талд ижил хайрцаг тавина
+for (const id of ["gridDR", "gridDB"]) {
   const svg = $(id);
   svg.addEventListener("mousedown", e => { if (e.button === 0) e.preventDefault(); });
   svg.addEventListener("mousemove", e => {

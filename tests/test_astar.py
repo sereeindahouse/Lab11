@@ -17,7 +17,6 @@ def test_2_zamgui():
     env = load("no_path")
     r = astar(env)
     assert r.path is None and r.cost is None
-    # хүрч болох бүх нүдийг нээгээд зогссон байх ёстой
     assert r.expanded == bfs(env).expanded
 
 
@@ -35,13 +34,12 @@ def test_3_ekhlel_ni_zorilgo():
 def test_bfs_tulgalt_9_zuraglal(name):
     env = load(name)
     a, b = astar(env), bfs(env)
-    assert a.cost == b.cost                      # A* оновчтой
+    assert a.cost == b.cost
     assert is_valid_path(env, a.path)
-    assert a.expanded <= b.expanded              # эвристик хайлтыг багасгана (≤)
+    assert a.expanded <= b.expanded
 
 
 def test_manhattan_hetruulehgui():
-    # бүх нүдэнд h(s) <= бодит зай (BFS)  -> admissible
     env = load("m10_b")
     for s in env.states():
         real = bfs(env, start=s).cost

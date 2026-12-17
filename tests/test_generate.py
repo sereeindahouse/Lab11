@@ -23,8 +23,7 @@ def test_anhdagch_parametr_bolen_zuraglaltai_ijil(n):
 def test_taviur_parametr_ba_zam(n, w, L):
     g = generate.shelves(n, shelf_width=w, shelf_length=L)
     assert len(g) == n and all(len(r) == n for r in g)
-    assert generate.bfs_len(g) == 2 * (n - 1)          # хүрээ чөлөөтэй -> Манхэттэн зай
-    # хамгийн эхний тавиур (x=1..w) нь y=1..L хүртэл үргэлжилнэ
+    assert generate.bfs_len(g) == 2 * (n - 1)
     for x in range(1, min(w, n - 2) + 1):
         assert all(g[y][x] == "#" for y in range(1, min(L, n - 2) + 1))
 
@@ -56,7 +55,6 @@ def test_evaluate_map_p1_astar_tai_taarna():
     s, rows = evaluate_map(load("m05_a"), p=0.8, episodes=20, seed=42)
     assert s["p1_match"] and s["astar_cost"] == 8
     assert len(rows) == 20 and all(r["steps"] >= 8 for r in rows if r["success"])
-    # ижил seed -> ижил үр дүн
     assert evaluate_map(load("m05_a"), p=0.8, episodes=20, seed=42)[1] == rows
 
 

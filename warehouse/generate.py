@@ -34,10 +34,10 @@ def shelves(n: int, shelf_width: int = 2, shelf_length: int | None = None) -> Gr
         raise ValueError("shelf_length ≥ 1 байх ёстой")
     g = _empty(n)
     for x in range(1, n - 1):
-        if (x - 1) % (shelf_width + 1) == shelf_width:      # босоо гарц
+        if (x - 1) % (shelf_width + 1) == shelf_width:
             continue
         for y in range(1, n - 1):
-            if (y - 1) % (shelf_length + 1) != shelf_length:  # хөндлөн гарц биш
+            if (y - 1) % (shelf_length + 1) != shelf_length:
                 g[y][x] = "#"
     g[0][0] = "S"
     g[n - 1][n - 1] = "G"

@@ -1,9 +1,4 @@
-"""XI долоо хоногийн хэмжилт: 9 зураглал дээр A* ба BFS.
 
-Гаралт: results/astar_results.csv, results/astar_results_timing.csv (хугацаа),
-        results/astar_paths.png
-Хугацааг 30 удаа давтаж медианыг авна (нэг удаагийн хэмжилт хэт хэлбэлздэг).
-"""
 from __future__ import annotations
 
 import statistics
@@ -13,12 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
-from warehouse.astar import astar, bfs, manhattan  # noqa: E402
-from warehouse.maps import load_all  # noqa: E402
-from warehouse.results_io import write_split  # noqa: E402
-from warehouse.viz import draw  # noqa: E402
+from warehouse.astar import astar, bfs, manhattan
+from warehouse.maps import load_all
+from warehouse.results_io import write_split
+from warehouse.viz import draw
 
 REPEAT = 30
 OUT = ROOT / "results"

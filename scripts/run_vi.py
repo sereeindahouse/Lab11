@@ -16,12 +16,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
-from warehouse.maps import load_all  # noqa: E402
-from warehouse.results_io import write_split  # noqa: E402
-from warehouse.viz import draw  # noqa: E402
-from warehouse.vi import value_iteration  # noqa: E402
+from warehouse.maps import load_all
+from warehouse.results_io import write_split
+from warehouse.viz import draw
+from warehouse.vi import value_iteration
 
 OUT = ROOT / "results"
 REPEAT = 5
@@ -45,7 +45,6 @@ def main() -> None:
                          "final_delta": f"{r.deltas[-1]:.2e}"})
             for k, d in enumerate(r.deltas, 1):
                 conv_rows.append({"map": env.name, "p": p, "iteration": k, "max_delta": d})
-        # p=1 ба p=0.8 policy хэдэн нүдэнд ялгаатай вэ
         a, b = results[(env.name, 1.0)].policy, results[(env.name, 0.8)].policy
         diff = sum(a[s] != b[s] for s in a)
         rows[-1]["policy_diff_vs_p1"] = diff
@@ -57,7 +56,6 @@ def main() -> None:
         w.writeheader()
         w.writerows(conv_rows)
 
-    # нийлэлтийн муруй
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
     for ax, p in zip(axes, (1.0, 0.8)):
         for env in envs:

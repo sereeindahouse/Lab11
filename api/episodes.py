@@ -12,7 +12,7 @@ from urllib.parse import parse_qsl, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from warehouse.web import BadRequest, episodes, parse_episodes  # noqa: E402
+from warehouse.web import BadRequest, episodes, parse_episodes
 
 
 class handler(BaseHTTPRequestHandler):
@@ -27,7 +27,6 @@ class handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         if status == 200:
-            # Үр дүн тодорхой (deterministic) тул CDN дээр нэг өдөр хадгална
             self.send_header("Cache-Control", "public, s-maxage=86400")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()

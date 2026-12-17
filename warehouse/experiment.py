@@ -213,7 +213,6 @@ def vi_variants(names: list[str] = MAIN_MAPS, p: float = 0.8) -> list[dict]:
     return out
 
 
-# ---------- VI-ийн олон оролдлогын үнэлгээ (run_episodes.py, демо) ----------
 
 def _pct(xs: list[float], q: float) -> float:
     """xs-ийн q квантил (шугаман интерполяц)."""
@@ -281,7 +280,7 @@ def plot_episodes(summaries: list[dict], rows: list[dict], max_steps: int, p: fl
     data = [[r["steps"] for r in rows if r["map"] == n and r["success"]] or [0] for n in names]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.8), gridspec_kw={"width_ratios": [3, 1.2]})
     ax1.boxplot(data, showfliers=True)
-    ax1.set_xticks(range(1, len(names) + 1), labels)   # matplotlib < 3.9-д ч ажиллана
+    ax1.set_xticks(range(1, len(names) + 1), labels)
     ax1.scatter(range(1, len(names) + 1), [s["astar_cost"] or 0 for s in summaries],
                 marker="D", color="#d7301f", zorder=3, label="A* хамгийн богино (p=1)")
     ax1.axhline(max_steps, color="gray", ls="--", lw=1, label=f"алхмын хязгаар {max_steps}")

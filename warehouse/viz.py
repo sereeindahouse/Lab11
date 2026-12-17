@@ -21,7 +21,6 @@ def draw(env: GridWorld, ax=None, path: list[State] | None = None,
         _, ax = plt.subplots(figsize=(5, 5))
     H, W = env.height, env.width
 
-    # Нүд бүрийг вектор тэгш өнцөгтөөр зурна (imshow шиг растер биш) — томруулахад бүдгэрэхгүй.
     cmap = plt.get_cmap("YlGn")
     if values:
         vlo, vhi = min(values.values()), max(values.values())

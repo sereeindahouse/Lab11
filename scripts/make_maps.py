@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from warehouse.generate import bfs_len, random_map, serpentine, shelves  # noqa: E402
+from warehouse.generate import bfs_len, random_map, serpentine, shelves
 
 MAPS = ROOT / "maps"
 
@@ -41,17 +41,16 @@ NO_PATH = ["S..#.",
            "...#.",
            "...##",
            "....#",
-           "...#G"]  # G-ийн дээр болон зүүн тал хаалттай -> зам байхгүй
+           "...#G"]
 
 
 def write(name: str, rows) -> None:
     text = "\n".join("".join(r) for r in rows) + "\n"
-    # newline="\n": Windows дээр ч LF хэвээр -> дахин үүсгэхэд файл өөрчлөгдөхгүй
     (MAPS / f"{name}.txt").write_text(text, encoding="utf-8", newline="\n")
 
 
 def main() -> None:
-    if hasattr(sys.stdout, "reconfigure"):   # Windows консолд кирилл хэвлэх
+    if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     MAPS.mkdir(exist_ok=True)
     for name, rows in HAND_5.items():

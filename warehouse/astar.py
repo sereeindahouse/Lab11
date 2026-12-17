@@ -21,11 +21,11 @@ from .env import GridWorld, State
 
 @dataclass
 class SearchResult:
-    path: list[State] | None          # эхлэл..зорилго, олдоогүй бол None
-    cost: float | None                # алхмын тоо
-    expanded: int                     # өргөтгөсөн (нээсэн) оройн тоо
+    path: list[State] | None
+    cost: float | None
+    expanded: int
     time_ms: float
-    expanded_order: list[State] = field(default_factory=list)  # демо, тайлбарт
+    expanded_order: list[State] = field(default_factory=list)
 
 
 def manhattan(a: State, b: State) -> int:
@@ -50,13 +50,13 @@ def astar(env: GridWorld, start: State | None = None, goal: State | None = None,
     start = start or env.start
     goal = goal or env.goal
     t0 = time.perf_counter()
-    tie = itertools.count()                 # ижил f үед FIFO дарааллаар
+    tie = itertools.count()
     def key(g: int, s: State):
         """Тавиурын түлхүүр (f, h, дараалал) буцаана."""
         h = heuristic(s, goal)
         return (g + h, h if tie_break == "h" else 0, next(tie))
 
-    open_heap = [(*key(0, start), 0, start)]   # (f, h, дараалал, g, төлөв)
+    open_heap = [(*key(0, start), 0, start)]
     g_best = {start: 0}
     parent: dict[State, State | None] = {start: None}
     closed: set[State] = set()
@@ -64,7 +64,7 @@ def astar(env: GridWorld, start: State | None = None, goal: State | None = None,
 
     while open_heap:
         *_, g, s = heapq.heappop(open_heap)
-        if s in closed:                     # хуучирсан (илүү их g-тэй) бичлэг
+        if s in closed:
             continue
         closed.add(s)
         order.append(s)

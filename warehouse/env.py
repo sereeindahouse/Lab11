@@ -20,7 +20,6 @@ from collections import deque
 
 ACTIONS = ("U", "D", "L", "R")
 DELTA = {"U": (0, -1), "D": (0, 1), "L": (-1, 0), "R": (1, 0)}
-# Сонгосон чиглэлийн хоёр хажуу (90° эргэсэн) чиглэл
 SIDES = {"U": ("L", "R"), "D": ("L", "R"), "L": ("U", "D"), "R": ("U", "D")}
 ARROW = {"U": "↑", "D": "↓", "L": "←", "R": "→"}
 
@@ -50,7 +49,6 @@ class GridWorld:
         self.start = self._find("S")
         self.goal = self._find("G")
 
-    # ---------- ачаалах ----------
     @classmethod
     def from_string(cls, text: str, name: str = "map") -> "GridWorld":
         """Олон мөрт текстээс зураглал үүсгэнэ (хоосон мөр, захын зайг хаяна)."""
@@ -71,7 +69,6 @@ class GridWorld:
                 return (x, y)
         raise ValueError(f"Зураглалд '{ch}' алга")
 
-    # ---------- үндсэн дүрэм ----------
     def in_bounds(self, s: State) -> bool:
         """s нүд зураглалын хүрээн дотор эсэх."""
         x, y = s

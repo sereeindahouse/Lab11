@@ -17,11 +17,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
-from warehouse.experiment import compare_p1, run_xiv, summarize, vi_variants  # noqa: E402
-from warehouse.maps import MAIN_MAPS  # noqa: E402
-from warehouse.results_io import write_csv, write_split  # noqa: E402
+from warehouse.experiment import compare_p1, run_xiv, summarize, vi_variants
+from warehouse.maps import MAIN_MAPS
+from warehouse.results_io import write_csv, write_split
 
 OUT = ROOT / "results"
 

@@ -1,4 +1,3 @@
-"""Вэб API-ийн (warehouse/web.py) тест."""
 import json
 
 import pytest
@@ -130,7 +129,6 @@ def test_episodes_buruu_parametr(q):
 
 @pytest.fixture(scope="module")
 def local_server():
-    """scripts/serve_web.py-ийн handler-ийг санамсаргүй порт дээр асаана."""
     import importlib.util
     import threading
     from http.server import ThreadingHTTPServer

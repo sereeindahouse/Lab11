@@ -30,8 +30,6 @@ State = tuple[int, int]
 
 
 def check_p(p: float) -> None:
-    """Гулсалтын магадлал p нь [0, 1] завсарт байхыг шалгана, үгүй бол ValueError.
-    (11.17-ны кодын шалгалт: p = 1.2 өгөхөд магадлалын нийлбэр 1.2 болдог байсан.)"""
     if not 0.0 <= p <= 1.0:
         raise ValueError(f"p нь 0-ээс 1-ийн хооронд байх ёстой, өгсөн: {p}")
 
@@ -57,12 +55,10 @@ class GridWorld:
 
     @classmethod
     def from_file(cls, path: str | Path) -> "GridWorld":
-        """maps/*.txt файлаас зураглал ачаална; нэр нь файлын нэр (жишээ нь m10_b)."""
         path = Path(path)
         return cls.from_string(path.read_text(encoding="utf-8"), path.stem)
 
     def _find(self, ch: str) -> State:
-        """Зураглалаас ch тэмдэгтийн анхны байрлалыг (x, y) олно."""
         for y, row in enumerate(self.grid):
             x = row.find(ch)
             if x >= 0:
@@ -70,21 +66,17 @@ class GridWorld:
         raise ValueError(f"Зураглалд '{ch}' алга")
 
     def in_bounds(self, s: State) -> bool:
-        """s нүд зураглалын хүрээн дотор эсэх."""
         x, y = s
         return 0 <= x < self.width and 0 <= y < self.height
 
     def is_free(self, s: State) -> bool:
-        """s нүд хүрээн дотор бөгөөд саад биш эсэх."""
         return self.in_bounds(s) and self.grid[s[1]][s[0]] != "#"
 
     def states(self) -> list[State]:
-        """Саад биш бүх нүд."""
         return [(x, y) for y in range(self.height) for x in range(self.width)
                 if self.grid[y][x] != "#"]
 
     def is_terminal(self, s: State) -> bool:
-        """Зорилго (G) бол төгсгөлийн төлөв."""
         return s == self.goal
 
     def move(self, s: State, a: str) -> State:
@@ -113,7 +105,6 @@ class GridWorld:
         return [(pr, st) for st, pr in out.items()]
 
     def sample_step(self, s: State, a: str, p: float, rng: random.Random) -> State:
-        """Магадлалт орчинд нэг алхмыг санамсаргүйгээр гүйцэтгэнэ."""
         check_p(p)
         u = rng.random()
         if u < p:

@@ -17,7 +17,6 @@ from warehouse.web import BadRequest, episodes, parse_episodes
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
-        """GET хүсэлтийн query-г шалгаж, JSON хариу бичнэ."""
         q = dict(parse_qsl(urlparse(self.path).query))
         try:
             body, status = episodes(*parse_episodes(q)), 200

@@ -1,14 +1,3 @@
-"""XIV долоо хоногийн туршилт: VI, A* (replan), A* (blind) харьцуулалт.
-
-Гаралт: results/xiv_episodes.csv        — эпизод бүрийн мөр (9 × 100 × 3)
-        results/xiv_summary.csv        — зураглал бүрийн хураангуй
-        results/xiv_p1_compare.csv     — p=1 үеийн A* ба VI-ийн өргөтгөл, алхам
-        results/xiv_p1_compare_timing.csv — p=1 үеийн хугацаа (мс, ажиллуулах бүрт өөр)
-        results/xiv_vi_variants.csv    — VI-ийн хувилбарууд
-        results/xiv_success.png        — амжилтын хувь (бүлэглэсэн багана)
-        results/xiv_v_theory_vs_empirical.png — V(S) онол ба туршилт
-        results/xiv_p1_time.png        — p=1 үеийн хугацаа (лог шкал)
-"""
 from __future__ import annotations
 
 import sys
@@ -27,7 +16,6 @@ OUT = ROOT / "results"
 
 
 def plot_success(rows: list[dict], names: list[str]) -> None:
-    """Зураглал бүрт 3 аргын амжилтын хувийг бүлэглэсэн баганаар зурна."""
     labels = {"vi": "VI", "astar_replan": "A* (replan)", "astar_blind": "A* (blind)"}
     fig, ax = plt.subplots(figsize=(12, 4.5))
     width = 0.27
@@ -51,7 +39,6 @@ def plot_success(rows: list[dict], names: list[str]) -> None:
 
 
 def plot_theory_vs_empirical(summary: list[dict]) -> None:
-    """V(S) онолын утга ба туршилтын дундаж (алдааны зурвастай) — y = x шугамтай."""
     xs = [r["V_start_theory"] for r in summary]
     ys = [r["V_start_empirical"] for r in summary]
     es = [r["stderr_empirical"] for r in summary]
@@ -72,7 +59,6 @@ def plot_theory_vs_empirical(summary: list[dict]) -> None:
 
 
 def plot_p1_time(p1: list[dict]) -> None:
-    """p=1 үед A* ба VI-ийн хугацаа (мс), лог шкалтай бар диаграмм."""
     names = [r["map"] for r in p1]
     width = 0.4
     xs = range(len(names))

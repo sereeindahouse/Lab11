@@ -121,7 +121,7 @@ def run_episode(env: GridWorld, policy: dict[State, str], p: float,
     Буцаах: success, steps, return (хөнгөлөлтгүй нийлбэр),
             discounted_return (Σ γ^t·r_t — V(S)-тэй харьцуулах утга),
             trail, choose_us_per_step (үйлдэл сонгох дундаж хугацаа, мкс).
-    Эхлэл = зорилго бол 0 алхамтай амжилт (11.17-нд олдсон алдаа)."""
+    Эхлэл = зорилго бол 0 алхамтай амжилт."""
     check_p(p)
     s = env.start
     total, disc, trail = 0.0, 0.0, [s]

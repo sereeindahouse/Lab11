@@ -38,7 +38,6 @@ class BadRequest(ValueError):
 
 
 def _int(q: dict[str, str], key: str, default: int, lo: int, hi: int) -> int:
-    """Query-ийн утгыг бүхэл тоо болгож, [lo, hi] хүрээг шалгана."""
     try:
         v = int(q.get(key, default))
     except (TypeError, ValueError) as e:
@@ -49,7 +48,6 @@ def _int(q: dict[str, str], key: str, default: int, lo: int, hi: int) -> int:
 
 
 def _gen_env(q: dict[str, str]) -> GridWorld:
-    """source=gen үед санамсаргүй/параметрт зураглал үүсгэнэ."""
     kind = q.get("kind", "a")
     if kind not in ("a", "b", "c"):
         raise BadRequest('kind нь "a", "b", "c"-ийн нэг байх ёстой')
@@ -100,7 +98,6 @@ def _move_goal(env: GridWorld, text: str) -> GridWorld:
 
 
 def build_env(q: dict[str, str]) -> GridWorld:
-    """Query-ээс зураглалын GridWorld-ийг бүтээнэ (builtin эсвэл gen, заавал goal)."""
     source = q.get("source", "builtin")
     if source == "builtin":
         name = q.get("map", "m05_a")
@@ -117,7 +114,6 @@ def build_env(q: dict[str, str]) -> GridWorld:
 
 
 def _pgs(q: dict[str, str]) -> tuple[float, float, int]:
-    """p, gamma, seed-ийг шалгаж буцаана."""
     try:
         p = round(float(q.get("p", 0.8)), 2)
         gamma = round(float(q.get("gamma", 0.95)), 2)
@@ -134,7 +130,6 @@ def _pgs(q: dict[str, str]) -> tuple[float, float, int]:
 
 
 def parse_params(q: dict[str, str]) -> tuple[GridWorld, float, float, int]:
-    """Query string-ийг шалгаж (env, p, gamma, seed) буцаана."""
     env = build_env(q)
     p, gamma, seed = _pgs(q)
     return env, p, gamma, seed
@@ -148,7 +143,6 @@ def _plan(grid: tuple[str, ...], name: str, p: float, gamma: float):
 
 
 def solve(env: GridWorld, p: float, gamma: float, seed: int) -> dict:
-    """Шалгагдсан параметрээр үр дүнг вэбт зориулсан JSON-д тохирох dict болгон буцаана."""
     env, a, b, r = _plan(tuple(env.grid), env.name, p, gamma)
     if a.path is None:
         ep = {"success": False, "steps": 0, "return": 0.0, "trail": [env.start]}
@@ -188,7 +182,6 @@ def parse_episodes(q: dict[str, str]) -> tuple[str, GridWorld, float, float, int
 
 
 def _trim(rows: list[dict]) -> list[dict]:
-    """Оролдлого бүрээс JSON-д хэрэгтэй гурван талбарыг л үлдээнэ."""
     return [{"map": r["map"], "success": r["success"], "steps": r["steps"]} for r in rows]
 
 

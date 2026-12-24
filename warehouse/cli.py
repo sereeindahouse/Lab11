@@ -16,7 +16,6 @@ from .vi import run_episode, value_iteration
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Командын мөрийн аргументаар A* эсвэл VI ажиллуулж, үр дүнг хэвлэнэ."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap =argparse.ArgumentParser(description="Агуулахын робот — A* / Value Iteration")

@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import argparse
@@ -16,7 +15,6 @@ API_ROUTES = {"/api/solve": SolveHandler, "/api/episodes": EpisodesHandler}
 
 
 class LocalHandler(SimpleHTTPRequestHandler):
-    """Статик файл + /api/solve + /api/episodes."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / "public"), **kwargs)

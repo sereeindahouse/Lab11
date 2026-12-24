@@ -22,7 +22,6 @@ METHODS = ("vi", "astar_replan", "astar_blind")
 
 
 def action_towards(a_cell: State, b_cell: State) -> str:
-    """a нүднээс хөрш b нүд рүү хүргэх үйлдлийн тэмдэгтийг (U/D/L/R) буцаана."""
     delta = (b_cell[0] - a_cell[0], b_cell[1] - a_cell[1])
     for action, d in DELTA.items():
         if d == delta:
@@ -32,7 +31,6 @@ def action_towards(a_cell: State, b_cell: State) -> str:
 
 def _episode_result(success: bool, steps: int, total: float, disc: float,
                     trail: list[State], choose_ns: int, replans: int) -> dict:
-    """Эпизодын үр дүнг run_episode-ийн түлхүүрүүдтэй адил dict болгоно."""
     return {"success": success, "steps": steps, "return": total,
             "discounted_return": disc, "trail": trail,
             "choose_us_per_step": (choose_ns / steps / 1000) if steps else 0.0,
@@ -168,7 +166,6 @@ def summarize(rows: list[dict], names: list[str] = MAIN_MAPS,
 
 def compare_p1(names: list[str] = MAIN_MAPS, astar_repeat: int = 20,
                vi_repeat: int = 5) -> list[dict]:
-    """p=1 үед A* ба VI-ийн хугацаа, өргөтгөсөн оройн тоо, алхмын тоог харьцуулна."""
     out: list[dict] = []
     for name in names:
         env = load(name)
@@ -192,7 +189,6 @@ def compare_p1(names: list[str] = MAIN_MAPS, astar_repeat: int = 20,
 
 
 def vi_variants(names: list[str] = MAIN_MAPS, p: float = 0.8) -> list[dict]:
-    """VI-ийн хувилбарууд (Гаусс-Зейдель, gamma=0.99, хаалттай нүд хасах) давталтад хэрхэн нөлөөлөхийг харьцуулна."""
     out: list[dict] = []
     for name in names:
         env = load(name)
@@ -270,9 +266,6 @@ def evaluate_map(env: GridWorld, p: float = 0.8, gamma: float = 0.95, episodes: 
 
 
 def plot_episodes(summaries: list[dict], rows: list[dict], max_steps: int, p: float):
-    """Зүүн: зураглал бүрийн амжилттай оролдлогын алхмын тархалт (хайрцаг) + A* (улаан ромб).
-    Баруун: дундаж алхам / A* — гулсалт замыг хэд дахин уртасгасан бэ.
-    Зураглалын нэрийн доор амжилтын хувь."""
     import matplotlib.pyplot as plt
 
     names = [s["map"] for s in summaries]

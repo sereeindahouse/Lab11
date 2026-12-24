@@ -1,11 +1,4 @@
-"""XIII долоо хоногийн хэмжилт: 9 зураглал × p∈{1, 0.8} дээр Value Iteration.
 
-Гаралт: results/vi_results.csv          — давталт, V(S), policy-ийн ялгаа
-        results/vi_results_timing.csv   — төлөвлөлтийн хугацаа (мс, ажиллуулах бүрт өөр)
-        results/vi_convergence.csv      — давталт бүрийн max|ΔV|
-        results/vi_convergence.png      — нийлэлтийн муруй (лог шкал)
-        results/vi_policy_p08.png       — p=0.8 үеийн policy (сум) ба V (өнгө)
-"""
 from __future__ import annotations
 
 import csv

@@ -1,4 +1,3 @@
-"""Зураглал үүсгэгч (warehouse/generate.py) ба олон оролдлогын үнэлгээний тест."""
 import pytest
 
 from warehouse import generate
@@ -13,7 +12,6 @@ def env_of(grid, name="g"):
 
 @pytest.mark.parametrize("n", [10, 20])
 def test_anhdagch_parametr_bolen_zuraglaltai_ijil(n):
-    """Анхдагч параметр maps/ доторх файлыг яг давтана — өмнөх үр дүн хүчинтэй хэвээр."""
     assert env_of(generate.shelves(n)).grid == load(f"m{n}_a").grid
     assert env_of(generate.serpentine(n)).grid == load(f"m{n}_b").grid
     assert env_of(generate.random_map(n, 0.25, seed=42)).grid == load(f"m{n}_c").grid
